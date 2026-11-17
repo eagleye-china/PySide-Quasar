@@ -11,10 +11,10 @@ from PySide6.QtGui import (
     QIcon, QPixmap, QFontMetrics
 )
 
-from pyside_quasar.core.base import QBaseWidget
-from pyside_quasar.core.theme import theme_manager, ThemeMode
-from pyside_quasar.core.theme.contrast import get_contrast_color
-from pyside_quasar.core.theme.palette import Color
+from ...core.base import QBaseWidget
+from ...core.theme import theme_manager, ThemeMode
+from ...core.theme.contrast import get_contrast_color
+from ...core.theme.palette import Color
 
 
 class ToastType(Enum):

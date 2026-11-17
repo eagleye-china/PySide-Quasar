@@ -1,3 +1,4 @@
+# src/pyside_quasar/__init__.py
 """
 pyside-quasar
 ==============
@@ -30,7 +31,7 @@ import warnings
 from importlib.metadata import version, PackageNotFoundError
 from typing import Any, Dict, Tuple
 
-from pyside_quasar.components.primitives import AvatarGroup, CheckboxSize
+from .components.primitives import AvatarGroup, CheckboxSize, ChatMessage
 
 # ═══════════════════════════════════════════════════════════════
 # 📌 元信息 (Metadata)
@@ -203,7 +204,7 @@ __all__ = [
 
     # ============ L1 基础组件（已实现）============
     "Button", "ButtonVariant", "ButtonSize", "ButtonShape",
-     "Input", "Checkbox", "CheckboxSize","Switch",
+    "Input", "Checkbox", "CheckboxSize", "Switch", "ChatMessage",
     "Avatar", "AvatarGroup", "AvatarShape", "AvatarSize",
     "Badge", "BadgeAlign",
     "LineProgress", "CircleProgress",

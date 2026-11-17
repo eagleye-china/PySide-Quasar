@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyside-quasar"
-version = "0.2.0"
+version = "0.2.2"
 description = "The Quasar Framework for PySide — Material Design components, pure QPainter, zero QSS."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
@@ -97,7 +97,7 @@ src = ["src", "tests", "examples", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
-fix = true
+ignore = ["N802", "E501"]
 
 [tool.ruff.lint.isort]
 # ✅ 核心修复

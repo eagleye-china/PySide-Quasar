@@ -12,9 +12,9 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
-from pyside_quasar.core.base import QBaseWidget
+from ...core.base import QBaseWidget
 # ★ 引入主题管理器和基类
-from pyside_quasar.core.theme import theme_manager, ThemeMode
+from ...core.theme import theme_manager, ThemeMode
 
 
 class TooltipTransition(Enum):

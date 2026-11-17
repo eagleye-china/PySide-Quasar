@@ -12,8 +12,8 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QHBoxLayout, QVBoxLayout, QSizePolicy
 )
-from pyside_quasar.core.base import QBaseWidget
-from pyside_quasar.core.theme import theme_manager, Color
+from ...core.base import QBaseWidget
+from ...core.theme import theme_manager, Color
 
 
 class TabsAlign(Enum):

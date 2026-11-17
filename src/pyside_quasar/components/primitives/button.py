@@ -40,12 +40,10 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QPushButton
 from typing_extensions import override
 
-from ...core.base import (
-    QuasarWidgetMixin,
-    theme_manager,
-    Color,
-    get_contrast_color,
-)
+from ...core.base import QuasarWidgetMixin
+from ...core.theme import theme_manager
+from ...core.theme.contrast import get_contrast_color
+from ...core.theme.palette import Color
 
 
 # ───────────────────────────── 枚举定义 ─────────────────────────────

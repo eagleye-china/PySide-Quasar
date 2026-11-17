@@ -45,13 +45,10 @@ from PySide6.QtWidgets import QWidget
 # ─────────────────────────────────────────────────────────────
 # 从 core.base 统一导入（re-export 主题能力）
 # ─────────────────────────────────────────────────────────────
-from ...core.base import (
-    QBaseWidget,
-    theme_manager,
-    ThemeMode,
-    Color,
-    get_contrast_color,
-)
+from ...core.base import QBaseWidget
+from ...core.theme import theme_manager, ThemeMode
+from ...core.theme.palette import Color
+from ...core.theme.contrast import get_contrast_color
 
 
 class BadgeAlign(Enum):

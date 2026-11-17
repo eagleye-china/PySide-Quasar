@@ -5,10 +5,10 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QSizePolicy,
     QGraphicsDropShadowEffect
 )
-from pyside_quasar.core.base import QBaseWidget
+from ...core.base import QBaseWidget
 # 使用相对导入，彻底解决循环引用问题
-from pyside_quasar.core.theme import theme_manager, ThemeMode
-from pyside_quasar.core.theme.palette import Color
+from ...core.theme import theme_manager, ThemeMode
+from ...core.theme.palette import Color
 
 
 # ★ 核心修复 1：所有组件继承链加入 QWidget，并把 ThemedWidget 作为 Mixin 放在后面

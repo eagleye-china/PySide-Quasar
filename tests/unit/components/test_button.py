@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication
 from pyside_quasar.components.primitives.button import (
     Button, ButtonVariant, ButtonShape, ButtonSize, _parse_size
 )
-from pyside_quasar.core.base import Color
+from pyside_quasar.core.theme import Color
 
 app = QApplication.instance() or QApplication([])
 

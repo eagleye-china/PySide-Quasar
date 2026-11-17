@@ -1,492 +1,241 @@
-# src/pyside_quasar/components/primitives/input.py
-"""
-pyside_quasar.components.primitives.input
-==========================================
-企业级输入框组件 (对标 Quasar QInput)
+"""Quasar 风格的输入类基础控件。
+
+包含：
+    - Input     单行文本输入
+    - Switch    开关（Toggle）
 """
 
-from enum import Enum
-from typing import Optional
+from __future__ import annotations
 
 from PySide6.QtCore import (
-    Qt, QRectF, QPropertyAnimation, QEasingCurve, Property,
-    QPointF, QEvent, QTimer, Signal
+    Property,
+    QEasingCurve,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
 )
-from PySide6.QtGui import QPainter, QColor, QPen, QIcon, QPainterPath, QFont
-from PySide6.QtWidgets import QLineEdit, QLabel, QHBoxLayout, QPushButton
+from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPalette
+from PySide6.QtWidgets import QLineEdit, QSizePolicy, QWidget
 
-from ...core.base import (
-    QBaseWidget,
-    theme_manager,
-    ThemeMode,
-    Color,
-)
+__all__ = ["Input", "Switch"]
 
 
-class InputDesign(Enum):
-    STANDARD = 1
-    FILLED = 2
-    OUTLINED = 3
-    STANDOUT = 4
-    BORDERLESS = 5
+class Input(QLineEdit):
+    """Quasar 风格的文本输入框。"""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("q-input")
+        self.setClearButtonEnabled(True)
+        self.setMinimumHeight(32)
 
 
-class Input(QBaseWidget):
-    """企业级输入框。QBaseWidget 自动接管主题与焦点管理。"""
+class Switch(QWidget):
+    """开关控件。
 
-    textChanged = Signal(str)
-    editingFinished = Signal()
+    特性：
+        - 点击 / 空格键切换
+        - 轨道颜色与滑块位置带 QPropertyAnimation 过渡
+        - 支持只读 (read_only) 与禁用状态
+        - 通过 toggled(bool) 向外发射状态
+
+    用法::
+
+        sw = Switch(checked=True)
+        sw.toggled.connect(lambda on: print("switch ->", on))
+    """
+
+    toggled = Signal(bool)
+
+    # ---- 颜色常量（Quasar primary / grey 近似值）----
+    _TRACK_ON = QColor("#1976D2")
+    _TRACK_OFF = QColor("#BDBDBD")
+    _TRACK_DISABLED = QColor("#E0E0E0")
+    _KNOB = QColor("#FFFFFF")
+    _KNOB_DISABLED = QColor("#FAFAFA")
+
+    _TRACK_W = 36
+    _TRACK_H = 14
+    _KNOB_D = 20
+    _MARGIN = 2
 
     def __init__(
-            self,
-            text: str = "",
-            placeholder: str = "",
-            label: str = "",
-            design: InputDesign = InputDesign.FILLED,
-            dense: bool = False,
-            rounded: bool = False,
-            square: bool = False,
-            bg_color: Optional[str] = None,
-            color: str = Color.PRIMARY,
-            clearable: bool = False,
-            password: bool = False,
-            readonly: bool = False,
-            disable: bool = False,
-            loading: bool = False,
-            icon_left: Optional[str] = None,
-            icon_right: Optional[str] = None,
-            prefix: str = "",
-            suffix: str = "",
-            counter: bool = False,
-            max_length: Optional[int] = None,
-            error: bool = False,
-            error_message: str = "",
-            warning: bool = False,
-            warning_message: str = "",
-            success: bool = False,
-            success_message: str = "",
-            debounce: int = 0,
-            parent=None,
-    ):
+        self,
+        parent: QWidget | None = None,
+        *,
+        checked: bool = False,
+        read_only: bool = False,
+        duration: int = 160,
+    ) -> None:
         super().__init__(parent)
+        self.setObjectName("q-switch")
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
 
-        self._design = design
-        self._dense = dense
-        self._rounded = rounded
-        self._square = square
-        self._color = QColor(color)
-        self._custom_bg = bg_color
-        self._bg_color = QColor()
+        self._checked = checked
+        self._read_only = read_only
+        self._hovered = False
+        self._pressed = False
+        # 归一化滑块位置：0.0 = 关，1.0 = 开
+        self._position = 1.0 if checked else 0.0
 
-        if dense:
-            self._box_h = 36
-            self._font_size = 12
-            self._label_size = 10
-            self._padding = 12
+        self._anim = QPropertyAnimation(self, b"position", self)
+        self._anim.setDuration(duration)
+        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+
+    # ------------------------------------------------------------------ API
+    def is_checked(self) -> bool:
+        return self._checked
+
+    def set_checked(self, checked: bool, *, animate: bool = True) -> None:
+        checked = bool(checked)
+        if checked == self._checked:
+            return
+        self._checked = checked
+        if animate and self.isVisible():
+            self._anim.stop()
+            self._anim.setStartValue(self._position)
+            self._anim.setEndValue(1.0 if checked else 0.0)
+            self._anim.start()
         else:
-            self._box_h = 44
-            self._font_size = 13
-            self._label_size = 11
-            self._padding = 16
+            self.set_position(1.0 if checked else 0.0)
+        self.toggled.emit(checked)
 
-        self._box_y = 12 if not dense else 8
-        self.setFixedHeight(self._box_h + self._box_y + 20)
+    def toggle(self) -> None:
+        if self._read_only or not self.isEnabled():
+            return
+        self.set_checked(not self._checked)
 
-        self._clearable = clearable
-        self._is_password = password
-        self._readonly = readonly
-        self._disable = disable
-        self._loading = loading
+    # ------------------------------------------------------------- properties
+    def _get_position(self) -> float:
+        return self._position
 
-        self._label_text = label or placeholder
-        self._is_focused = False
-        self._has_error = error
-        self._has_warning = warning
-        self._has_success = success
-        self._error_message = error_message
-        self._warning_message = warning_message
-        self._success_message = success_message
+    def _set_position(self, value: float) -> None:
+        value = max(0.0, min(1.0, float(value)))
+        if value != self._position:
+            self._position = value
+            self.update()
 
-        self._debounce_ms = debounce
-        self._debounce_timer = QTimer(self)
-        self._debounce_timer.setSingleShot(True)
-        self._debounce_timer.timeout.connect(lambda: self.textChanged.emit(self.get_text()))
+    position = Property(float, _get_position, _set_position)
 
-        self._label_progress = 1.0 if text else 0.0
-        self._anim = QPropertyAnimation(self, b"label_progress")
-        self._anim.setDuration(150)
-        self._anim.setEasingCurve(QEasingCurve.Type.OutQuad)
+    # --------------------------------------------------------------- 尺寸
+    def sizeHint(self) -> QSize:
+        width = self._TRACK_W + self._KNOB_D - self._TRACK_H + self._MARGIN * 2
+        return QSize(width, self._KNOB_D + self._MARGIN * 2)
 
-        self._font_normal = QFont("Arial")
-        self._font_normal.setPixelSize(self._font_size)
-        self._font_small = QFont("Arial")
-        self._font_small.setPixelSize(self._label_size)
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
 
-        self._setup_ui(icon_left, prefix, suffix, counter, max_length)
+    # --------------------------------------------------------------- 绘制
+    def paintEvent(self, event: QPaintEvent) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        if max_length:
-            self.line_edit.setMaxLength(max_length)
-        if text:
-            self.line_edit.setText(text)
-            self._animate_label(1.0)
-            if counter and max_length:
-                self._update_counter()
+        enabled = self.isEnabled()
+        w, h = self.width(), self.height()
+        cy = h / 2.0
 
-        self.setEnabled(not disable)
-        self.setAccessibleName(label or placeholder or "Input")
-        self._update_theme_colors()
+        track_w = min(self._TRACK_W, w)
+        track_rect = QRectF((w - track_w) / 2.0, cy - self._TRACK_H / 2.0,
+                            track_w, self._TRACK_H)
 
-    @Property(float)
-    def label_progress(self) -> float:
-        return self._label_progress
-
-    @label_progress.setter
-    def label_progress(self, val: float):
-        self._label_progress = val
-        self.update()
-
-    def _setup_ui(self, icon_left, prefix, suffix, counter, max_length):
-        self._layout = QHBoxLayout(self)
-        top_margin = (
-            self._box_y + 10
-            if self._design in (InputDesign.FILLED, InputDesign.OUTLINED)
-            else self._box_y + 4
-        )
-        self._layout.setContentsMargins(self._padding, top_margin, 12, 8)
-        self._layout.setSpacing(6)
-
-        self._left_icon_label = None
-        if icon_left:
-            self._left_icon_label = QLabel()
-            self._left_icon_label.setPixmap(QIcon(icon_left).pixmap(20, 20))
-            self._left_icon_label.setStyleSheet("background: transparent;")
-            self._layout.addWidget(self._left_icon_label)
-
-        self._prefix_label = None
-        if prefix:
-            self._prefix_label = QLabel(prefix)
-            self._layout.addWidget(self._prefix_label)
-
-        self.line_edit = QLineEdit()
-        self.line_edit.setStyleSheet("padding: 0px; border: none; background: transparent;")
-        if self._is_password:
-            self.line_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self.line_edit.installEventFilter(self)
-        self.line_edit.textChanged.connect(self._on_text_changed)
-        self.line_edit.returnPressed.connect(self.editingFinished.emit)
-        self._layout.addWidget(self.line_edit, stretch=1)
-
-        self._suffix_label = None
-        if suffix:
-            self._suffix_label = QLabel(suffix)
-            self._layout.addWidget(self._suffix_label)
-
-        self._right_btn = QPushButton()
-        self._right_btn.setFixedSize(24, 24)
-        self._right_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._right_btn.hide()
-        self._right_btn.clicked.connect(self._on_right_btn_clicked)
-        self._layout.addWidget(self._right_btn)
-
-        self._message_label = QLabel(self)
-        self._message_label.hide()
-        self._counter_label = QLabel(self)
-        self._counter_label.hide()
-        if counter and max_length:
-            self._counter_label.show()
-
-    def _update_theme_colors(self):
-        if self._custom_bg:
-            self._bg_color = QColor(self._custom_bg)
+        # 轨道颜色在开/关之间插值
+        if not enabled:
+            track_color = self._TRACK_DISABLED
         else:
-            if self._design in (InputDesign.FILLED, InputDesign.STANDOUT):
-                self._bg_color = QColor(theme_manager.get_color("surface"))
-            else:
-                self._bg_color = QColor(Qt.GlobalColor.transparent)
+            track_color = _lerp_color(self._TRACK_OFF, self._TRACK_ON, self._position)
+            if self._hovered and not self._read_only:
+                track_color = track_color.lighter(106)
 
-        text_primary = theme_manager.get_color("text_primary")
-        text_secondary = theme_manager.get_color("text_secondary")
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(track_color)
+        painter.drawRoundedRect(track_rect, self._TRACK_H / 2.0, self._TRACK_H / 2.0)
 
-        self.line_edit.setStyleSheet(f"""
-            QLineEdit {{ 
-                background: transparent; border: none; 
-                color: {text_primary}; font-size: {self._font_size}px; 
-                padding: 0px;
-                selection-background-color: {self._color.name()};
-                selection-color: {text_primary};
-            }}
-            QLineEdit:disabled {{ color: {theme_manager.get_color("disabled")}; }}
-        """)
+        # 滑块
+        knob_d = self._KNOB_D
+        travel = track_rect.width() - knob_d * 0.5  # 滑块可移动的距离
+        knob_x = track_rect.left() + knob_d / 2.0 + (travel - knob_d) * self._position
+        knob_x = min(max(knob_x, track_rect.left() + knob_d / 2.0),
+                     track_rect.right() - knob_d / 2.0)
+        knob_rect = QRectF(knob_x - knob_d / 2.0, cy - knob_d / 2.0, knob_d, knob_d)
 
-        if self._prefix_label:
-            self._prefix_label.setStyleSheet(
-                f"color: {text_secondary}; font-size: {self._font_size}px; background: transparent;")
-        if self._suffix_label:
-            self._suffix_label.setStyleSheet(
-                f"color: {text_secondary}; font-size: {self._font_size}px; background: transparent;")
+        # 按下时滑块略放大
+        if self._pressed and enabled and not self._read_only:
+            hit = knob_rect.adjusted(-1.5, -1.5, 1.5, 1.5)
+        else:
+            hit = knob_rect
 
-        self._right_btn.setStyleSheet(f"""
-            QPushButton {{ background: transparent; color: {text_secondary}; border: none; font-weight: bold; font-size: 14px; }}
-            QPushButton:hover {{ color: {text_primary}; }}
-            QPushButton:disabled {{ color: {theme_manager.get_color("disabled")}; }}
-        """)
+        knob_color = self._KNOB if enabled else self._KNOB_DISABLED
+        painter.setBrush(knob_color)
+        # 轻微投影，让滑块浮起来
+        shadow = QColor(0, 0, 0, 30)
+        painter.setPen(shadow)
+        painter.drawEllipse(hit.translated(0, 1))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(knob_color)
+        painter.drawEllipse(hit)
 
-        self._counter_label.setStyleSheet(f"color: {text_secondary}; font-size: 11px; background: transparent;")
-        self._update_message()
-        self.update()
+        # 焦点环
+        if self.hasFocus() and enabled:
+            ring = QColor(self._TRACK_ON)
+            ring.setAlpha(60)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(ring)
+            painter.drawEllipse(knob_rect.adjusted(-4, -4, 4, 4))
 
-    def _on_theme_changed(self, mode: ThemeMode):
-        self._update_theme_colors()
-        super()._on_theme_changed(mode)
+        painter.end()
 
-    def eventFilter(self, watched, event):
-        if watched == self.line_edit:
-            if event.type() == QEvent.Type.FocusIn:
-                self._is_focused = True
-                self._animate_label(1.0)
-                self.update()
-            elif event.type() == QEvent.Type.FocusOut:
-                self._is_focused = False
-                if not self.line_edit.text():
-                    self._animate_label(0.0)
-                self.update()
-        return super().eventFilter(watched, event)
-
-    def mousePressEvent(self, event):
-        if not self._disable:
-            self.line_edit.setFocus()
+    # --------------------------------------------------------------- 交互
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._pressed = True
+            self.update()
         super().mousePressEvent(event)
 
-    def _animate_label(self, target: float):
-        self._anim.stop()
-        self._anim.setStartValue(self._label_progress)
-        self._anim.setEndValue(target)
-        self._anim.start()
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._pressed = False
+            self.update()
+            if self.rect().contains(event.position().toPoint()):
+                self.setFocus()
+                self.toggle()
+        super().mouseReleaseEvent(event)
 
-    def _on_text_changed(self, text):
-        if self._clearable or self._is_password:
-            self._right_btn.setVisible(bool(text) or self._is_password)
-            if self._clearable and text:
-                self._right_btn.setText("✕")
-            elif self._is_password:
-                self._right_btn.setText("👁")
-
-        if text and self._label_progress == 0.0:
-            self._animate_label(1.0)
-        elif not text and not self._is_focused:
-            self._animate_label(0.0)
-
-        if self._counter_label.isVisible():
-            self._update_counter()
-
-        if self._debounce_ms > 0:
-            self._debounce_timer.start(self._debounce_ms)
-        else:
-            self.textChanged.emit(text)
-
-    def _update_counter(self):
-        max_len = self.line_edit.maxLength()
-        current = len(self.line_edit.text())
-        self._counter_label.setText(f"{current}/{max_len}")
-        self._counter_label.adjustSize()
-        self._counter_label.move(
-            self.width() - self._counter_label.width() - 12,
-            self.height() - self._counter_label.height() - 2
-        )
-
-    def _on_right_btn_clicked(self):
-        if self._clearable and self.line_edit.text():
-            self.line_edit.clear()
-        elif self._is_password:
-            if self.line_edit.echoMode() == QLineEdit.EchoMode.Password:
-                self.line_edit.setEchoMode(QLineEdit.EchoMode.Normal)
-                self._right_btn.setText("🙈")
-            else:
-                self.line_edit.setEchoMode(QLineEdit.EchoMode.Password)
-                self._right_btn.setText("👁")
-
-    def set_error(self, message: str):
-        self._has_error = True
-        self._has_warning = False
-        self._has_success = False
-        self._error_message = message
-        self._update_message()
-        self.update()
-
-    def set_warning(self, message: str):
-        self._has_warning = True
-        self._has_error = False
-        self._has_success = False
-        self._warning_message = message
-        self._update_message()
-        self.update()
-
-    def set_success(self, message: str = ""):
-        self._has_success = True
-        self._has_error = False
-        self._has_warning = False
-        self._success_message = message
-        self._update_message()
-        self.update()
-
-    def clear_error(self):
-        self._has_error = False
-        self._has_warning = False
-        self._has_success = False
-        self._message_label.hide()
-        self.update()
-
-    def _update_message(self):
-        if self._has_error:
-            self._message_label.setText(self._error_message)
-            self._message_label.setStyleSheet(f"color: {Color.NEGATIVE}; font-size: 11px; background: transparent;")
-        elif self._has_warning:
-            self._message_label.setText(self._warning_message)
-            self._message_label.setStyleSheet(f"color: {Color.WARNING}; font-size: 11px; background: transparent;")
-        elif self._has_success and self._success_message:
-            self._message_label.setText(self._success_message)
-            self._message_label.setStyleSheet(f"color: {Color.POSITIVE}; font-size: 11px; background: transparent;")
-        else:
-            self._message_label.hide()
+    def keyPressEvent(self, event) -> None:
+        if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.toggle()
+            event.accept()
             return
-        self._message_label.adjustSize()
-        self._message_label.move(self._padding, self._box_y + self._box_h + 2)
-        self._message_label.show()
+        super().keyPressEvent(event)
 
-    def get_text(self) -> str:
-        return self.line_edit.text()
-
-    def set_text(self, text: str):
-        self.line_edit.setText(text)
-
-    def set_placeholder(self, text: str):
-        self._label_text = text
+    def enterEvent(self, event) -> None:
+        self._hovered = True
         self.update()
+        super().enterEvent(event)
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    def leaveEvent(self, event) -> None:
+        self._hovered = False
+        self._pressed = False
+        self.update()
+        super().leaveEvent(event)
 
-        rect = QRectF(1, self._box_y, self.width() - 2, self._box_h)
-        radius = 0 if self._square else (self._box_h / 2 if self._rounded else 6)
-        path = QPainterPath()
-        path.addRoundedRect(rect, radius, radius)
+    def changeEvent(self, event) -> None:
+        # 禁用/启用时刷新外观
+        if event.type() == event.Type.EnabledChange:
+            self.update()
+        super().changeEvent(event)
 
-        if self._design == InputDesign.FILLED:
-            painter.fillPath(path, self._bg_color)
-        elif self._design == InputDesign.STANDOUT:
-            painter.fillPath(path, self._bg_color.darker(120))
-        elif self._design == InputDesign.BORDERLESS:
-            pass
-        else:
-            painter.fillPath(path, QColor(Qt.GlobalColor.transparent))
 
-        border_color = self._get_border_color()
-        border_width = self._get_border_width()
-
-        if self._design in (InputDesign.OUTLINED, InputDesign.STANDOUT):
-            pen = QPen(border_color, border_width)
-            painter.setPen(pen)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPath(path)
-        elif self._design in (InputDesign.STANDARD, InputDesign.FILLED):
-            pen = QPen(border_color, border_width if not self._is_focused else 2)
-            painter.setPen(pen)
-            painter.drawLine(
-                QPointF(rect.left(), rect.top() + self._box_h),
-                QPointF(rect.right(), rect.top() + self._box_h)
-            )
-
-        if self._label_text:
-            self._draw_label(painter, rect)
-
-        if self._loading:
-            self._draw_loading(painter, rect)
-
-    def _get_border_color(self) -> QColor:
-        if self._disable:
-            return QColor(theme_manager.get_color("border"))
-        if self._has_error:
-            return QColor(Color.NEGATIVE)
-        if self._has_warning:
-            return QColor(Color.WARNING)
-        if self._has_success:
-            return QColor(Color.POSITIVE)
-        if self._is_focused:
-            return self._color
-        return QColor(theme_manager.get_color("border"))
-
-    def _get_border_width(self) -> float:
-        if self._is_focused or self._has_error:
-            return 2.0
-        return 1.0
-
-    def _draw_label(self, painter, rect):
-        start_x = self._padding
-        if self._left_icon_label:
-            start_x += 26
-        if self._prefix_label:
-            start_x += self._prefix_label.width() + 6
-
-        if self._label_progress > 0.5:
-            painter.setFont(self._font_small)
-            if self._has_error:
-                color = QColor(Color.NEGATIVE)
-            elif self._has_warning:
-                color = QColor(Color.WARNING)
-            elif self._has_success:
-                color = QColor(Color.POSITIVE)
-            elif self._is_focused:
-                color = self._color
-            else:
-                color = QColor(theme_manager.get_color("text_secondary"))
-        else:
-            painter.setFont(self._font_normal)
-            color = QColor(theme_manager.get_color("text_secondary"))
-
-        painter.setPen(color)
-
-        fm = painter.fontMetrics()
-        text_h = fm.height()
-        text_w = fm.horizontalAdvance(self._label_text)
-
-        y_center_in = rect.center().y() - 1
-        if self._design in (InputDesign.OUTLINED, InputDesign.STANDOUT):
-            y_center_out = rect.top()
-        else:
-            y_center_out = rect.top() + text_h / 2 + 2
-
-        current_center_y = y_center_in + (y_center_out - y_center_in) * self._label_progress
-
-        if self._label_progress > 0.1 and self._design in (InputDesign.OUTLINED, InputDesign.STANDOUT):
-            bg_rect = QRectF(start_x - 4, current_center_y - text_h / 2, text_w + 8, text_h)
-            painter.fillRect(bg_rect, QColor(theme_manager.get_color("surface")))
-
-        target_rect = QRectF(start_x, current_center_y - text_h / 2, text_w + 10, text_h)
-        painter.drawText(target_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self._label_text)
-
-    def _draw_loading(self, painter, rect):
-        spinner_size = 18
-        cx = rect.right() - 28
-        cy = rect.center().y()
-
-        pen = QPen(QColor(theme_manager.get_color("text_secondary")))
-        pen.setWidth(2)
-        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawArc(
-            QRectF(cx - spinner_size / 2, cy - spinner_size / 2, spinner_size, spinner_size),
-            0, 270 * 16
-        )
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if self._message_label.isVisible():
-            self._message_label.move(self._padding, self._box_y + self._box_h + 2)
-        if self._counter_label.isVisible():
-            self._counter_label.move(
-                self.width() - self._counter_label.width() - 12,
-                self.height() - self._counter_label.height() - 2
-            )
+def _lerp_color(a: QColor, b: QColor, t: float) -> QColor:
+    """在两个颜色之间线性插值。"""
+    t = max(0.0, min(1.0, t))
+    return QColor(
+        round(a.red() + (b.red() - a.red()) * t),
+        round(a.green() + (b.green() - a.green()) * t),
+        round(a.blue() + (b.blue() - a.blue()) * t),
+        round(a.alpha() + (b.alpha() - a.alpha()) * t),
+    )

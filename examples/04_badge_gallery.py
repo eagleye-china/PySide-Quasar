@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from pyside_quasar.components.primitives.badge import Badge, BadgeAlign
 from pyside_quasar.components.primitives.button import Button, ButtonVariant, ButtonSize
-from pyside_quasar.core.base import Color, theme_manager, ThemeMode
+from pyside_quasar.core.theme import Color, theme_manager, ThemeMode
 
 
 class DemoCard(QFrame):

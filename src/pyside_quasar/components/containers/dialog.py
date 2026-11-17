@@ -26,13 +26,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QWidget, QApplication, QDialog, QGraphicsDropShadowEffect
 )
-
-from ...core.base import (
-    QuasarWidgetMixin,
-    theme_manager,
-    ThemeMode,
-    Color,
-)
+from ...core.base import QuasarWidgetMixin
+from ...core.theme import theme_manager, ThemeMode
+from ...core.theme.palette import Color
 
 
 class DialogPosition(Enum):
