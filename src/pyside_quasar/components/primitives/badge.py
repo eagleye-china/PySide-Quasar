@@ -34,11 +34,17 @@ v2.1 相对 v2.0 的修复清单
 高 DPI 自适应；鼠标穿透 / 无焦点 / 不占 Tab
 """
 from enum import Enum
-from typing import Union, Optional, Tuple
+from typing import Optional
 
-from PySide6.QtCore import Qt, QRectF, QEvent, QPoint, QTimer
+from PySide6.QtCore import QEvent, QPoint, QRectF, Qt, QTimer
 from PySide6.QtGui import (
-    QPainter, QColor, QFont, QPen, QFontMetrics, QPainterPath, QPaintEvent,
+    QColor,
+    QFont,
+    QFontMetrics,
+    QPainter,
+    QPainterPath,
+    QPaintEvent,
+    QPen,
 )
 from PySide6.QtWidgets import QWidget
 
@@ -46,9 +52,9 @@ from PySide6.QtWidgets import QWidget
 # 从 core.base 统一导入（re-export 主题能力）
 # ─────────────────────────────────────────────────────────────
 from ...core.base import QBaseWidget
-from ...core.theme import theme_manager, ThemeMode
-from ...core.theme.palette import Color
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.contrast import get_contrast_color
+from ...core.theme.palette import Color
 
 
 class BadgeAlign(Enum):
@@ -102,13 +108,13 @@ class Badge(QBaseWidget):
     def __init__(
             self,
             target_widget: QWidget,
-            content: Union[str, int] = "",
+            content: str | int = "",
             color: str = Color.NEGATIVE,
-            text_color: Optional[str] = None,
-            border_color: Optional[str] = None,
+            text_color: str | None = None,
+            border_color: str | None = None,
             max_value: int = 99,
             is_dot: bool = False,
-            offset: Tuple[int, int] = (0, 0),
+            offset: tuple[int, int] = (0, 0),
             floating: bool = True,
             rounded: bool = False,
             transparent: bool = False,
@@ -116,12 +122,12 @@ class Badge(QBaseWidget):
             multi_line: bool = False,
             align: BadgeAlign = BadgeAlign.MIDDLE,
             alpha: float = 0.8,
-            parent: Optional[QWidget] = None,
+            parent: QWidget | None = None,
     ):
         if target_widget is None:
             raise ValueError("Badge 必须指定 target_widget")
 
-        self._target: Optional[QWidget] = target_widget
+        self._target: QWidget | None = target_widget
         self._alpha = max(0.0, min(1.0, alpha))
 
         # 挂载到目标顶层窗口，规避布局裁剪
@@ -135,7 +141,7 @@ class Badge(QBaseWidget):
         # ✅ BUG-10：若 target 上已有旧 badge，先 detach，避免旧实例悬空泄漏
         old_badge = getattr(target_widget, "_badge_instance", None)
         if old_badge is not None and old_badge is not self:
-            try:
+            try:  # noqa: SIM105
                 old_badge.detach()
             except (RuntimeError, AttributeError):
                 pass
@@ -163,7 +169,7 @@ class Badge(QBaseWidget):
         self._h = 0
 
         # 字体缓存（v2.1 MINOR）
-        self._cached_font: Optional[QFont] = None
+        self._cached_font: QFont | None = None
 
         # dpr 缓存（v2.1 BUG-8）
         self._last_dpr: float = 0.0
@@ -189,8 +195,8 @@ class Badge(QBaseWidget):
     # ─────────────────────────────────────────────────────────────
     def set_content(
             self,
-            content: Union[str, int, None] = None,
-            is_dot: Optional[bool] = None,
+            content: str | int | None = None,
+            is_dot: bool | None = None,
     ) -> None:
         """更新显示内容，自动处理数字 max_value 截断"""
         if content is not None:
@@ -201,17 +207,17 @@ class Badge(QBaseWidget):
         self._sync_geometry()
         self.update()
 
-    def set_color(self, color: Union[str, Color]) -> None:
+    def set_color(self, color: str | Color) -> None:
         """修改徽标主色"""
         self._color = QColor(color)
         self.update()
 
-    def set_text_color(self, color: Optional[str]) -> None:
+    def set_text_color(self, color: str | None) -> None:
         """手动指定文字颜色，None 恢复自动对比度"""
         self._explicit_text_color = QColor(color) if color else None
         self.update()
 
-    def set_border_color(self, color: Optional[str]) -> None:
+    def set_border_color(self, color: str | None) -> None:
         """手动指定边框颜色，None 恢复智能主题计算"""
         self._explicit_border_color = QColor(color) if color else None
         self.update()
@@ -256,7 +262,7 @@ class Badge(QBaseWidget):
     def attach_to(
             cls,
             target_widget: QWidget,
-            content: Union[str, int, None] = None,
+            content: str | int | None = None,
             color: str = Color.NEGATIVE,
             is_dot: bool = False,
             **kwargs
@@ -304,11 +310,11 @@ class Badge(QBaseWidget):
 
         # 1) 解除 target 上的事件过滤 + destroyed 信号 + 反向引用
         if self._target is not None:
-            try:
+            try:  # noqa: SIM105
                 self._target.removeEventFilter(self)
             except (RuntimeError, AttributeError):
                 pass
-            try:
+            try:  # noqa: SIM105
                 self._target.destroyed.disconnect(self._on_target_destroyed)
             except (RuntimeError, TypeError):
                 pass
@@ -320,7 +326,7 @@ class Badge(QBaseWidget):
             self._target = None
 
         # 2) 解除主题变更信号（✅ BUG-4）
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -330,7 +336,7 @@ class Badge(QBaseWidget):
     # ─────────────────────────────────────────────────────────────
     def _on_theme_changed(self, mode: ThemeMode) -> None:
         """主题切换触发重绘，自动重算对比色、边框色"""
-        try:
+        try:  # noqa: SIM105
             super()._on_theme_changed(mode)
         except AttributeError:
             pass
@@ -348,7 +354,7 @@ class Badge(QBaseWidget):
         """QTimer 延迟回调的安全包装，防止已被 detach 后再调用。"""
         if not self._attached:
             return
-        try:
+        try:  # noqa: SIM105
             self._force_attach()
         except RuntimeError:
             pass

@@ -1,16 +1,13 @@
 # quasar/components/progress.py
 import math
 
-from PySide6.QtCore import (
-    Qt, QPropertyAnimation, Property, QEasingCurve, QRectF
-)
-from PySide6.QtGui import (
-    QPainter, QColor, QPen, QFont, QConicalGradient
-)
+from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, Qt
+from PySide6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPen
 
 from ...core.base import QBaseWidget
+
 # ★ 引入主题管理器和基类
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.contrast import get_contrast_color
 from ...core.theme.palette import Color
 
@@ -320,7 +317,7 @@ class CircleProgress(QBaseWidget):
 
     def _build_pen(self) -> QPen:
         pen = QPen()
-        pen.setWidth(self._thickness)
+        pen.setWidthF(float(self._thickness))
         pen.setCapStyle(Qt.PenCapStyle.RoundCap if self._rounded
                         else Qt.PenCapStyle.FlatCap)
         if self._gradient:

@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFocusEvent
 from PySide6.QtWidgets import QWidget
 
-from ..theme import theme_manager, ThemeMode
+from ..theme import ThemeMode, theme_manager
 from ..utils.dpr import get_dpr
 
 

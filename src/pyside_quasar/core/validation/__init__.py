@@ -7,5 +7,6 @@
 
 from .form import FormValidator
 from .rule import ValidationRule
+from .validator import Validator
 
-__all__ = ["FormValidator", "ValidationRule"]
+__all__ = ["FormValidator", "ValidationRule", "Validator"]

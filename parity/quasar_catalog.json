@@ -1,0 +1,1309 @@
+{
+  "schema": "pyside-quasar/quasar-catalog/1.0",
+  "pinned_version": "2.35.5",
+  "upstream_source": "../pyside-nova/upstream/manifest-2.35.5.json",
+  "upstream_signature": "694ec4f514deac837d25f86cbb07db2791669e1714d5180bc6c26665136c3cc9",
+  "relationship": "Inspired by Quasar 全生态；本库为 PySide6/QtWidgets 独立实现，非 fork / port / derived-from。",
+  "totals": {
+    "upstream_entries": 156,
+    "by_type": {
+      "plugin": 20,
+      "directive": 13,
+      "component": 123
+    },
+    "by_disposition": {
+      "out_of_scope": 10,
+      "service": 16,
+      "directive": 13,
+      "widget": 67,
+      "alias": 20,
+      "family": 30
+    },
+    "by_layer": {
+      "面外": 10,
+      "L6": 16,
+      "L5": 13,
+      "L4": 2,
+      "L1": 72,
+      "L2": 36,
+      "L3": 7
+    },
+    "in_scope": 146,
+    "out_of_scope": 10,
+    "unmapped": 0
+  },
+  "disposition_definitions": {
+    "widget": "有独立 QtWidgets 类（真实可实例化、可绘制、走 theme token）",
+    "alias": "等价承载：映射到已有/他族 QtWidgets 类（如 QToggle→Switch、QTab→TabItem）",
+    "family": "族归纳：多个 Quasar 名归纳到一个参数化组件（如 QSpinner*→Spinner、QTd/Th/Tr→Table）",
+    "directive": "Vue 指令 → Qt 事件过滤器 / 手势辅助 QObject（真实 installEventFilter）",
+    "service": "Quasar 插件 → QObject 服务，用真实 Qt 能力等价承载（QSettings/QScreen/QSysInfo/theme_manager 等）",
+    "out_of_scope": "Web / Vue / 浏览器专属语义，QtWidgets 桌面端无对应，如实登记面外（不算覆盖、不算虚高）"
+  },
+  "layer_definitions": {
+    "L1": "基础显示 / 输入（primitives）",
+    "L2": "容器 / 布局 / 导航（containers）",
+    "L3": "数据展示（data）",
+    "L4": "反馈 / 加载 / 弹出（feedback）",
+    "L5": "指令（Qt 事件机制）",
+    "L6": "插件 / 服务（QObject）"
+  },
+  "coverage_discipline": {
+    "honest_boundary": "适用域内（QtWidgets 可承载）100% 有真实类；面外条目如实登记，不造空壳、不算覆盖。",
+    "gap_is_lower_bound": "widget 规格为声明式语义载体，交互深度按组件分级（custom 标记者为完整交互实现），不虚高宣称 156 条 1:1 完整复刻。",
+    "signature_note": "catalog.json 由脚本从 manifest + rules 派生，签名覆盖逐条 disposition，禁手改。",
+    "no_handwritten_manifest": "156 条清单来自 pyside-nova 已核定 manifest，本规则表只定义判定规则与组件规格。"
+  },
+  "entries": [
+    {
+      "quasar": "AddressbarColor",
+      "upstream_type": "plugin",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "浏览器地址栏着色，桌面 QtWidgets 无对应"
+    },
+    {
+      "quasar": "AppFullscreen",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "AppFullscreenService",
+      "layer": "L6",
+      "note": "QWidget.showFullScreen / showNormal"
+    },
+    {
+      "quasar": "AppNetwork",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "AppNetworkService",
+      "layer": "L6",
+      "note": "QNetworkInformation（Qt 6 真实能力）"
+    },
+    {
+      "quasar": "AppVisibility",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "AppVisibilityService",
+      "layer": "L6",
+      "note": "QApplication.applicationState 信号"
+    },
+    {
+      "quasar": "AppWakeLock",
+      "upstream_type": "plugin",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "Web WakeLock API，桌面 QtWidgets 无对应"
+    },
+    {
+      "quasar": "BottomSheet",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "BottomSheet",
+      "layer": "L6",
+      "note": "抽屉式底部弹层 widget"
+    },
+    {
+      "quasar": "Brand",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "BrandService",
+      "layer": "L6",
+      "note": "品牌名/主色元数据（theme_manager.primary）"
+    },
+    {
+      "quasar": "ClosePopup",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "ClosePopupDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Cookies",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "WebStorageService",
+      "layer": "L6",
+      "note": "QNetworkCookieJar 等价承载"
+    },
+    {
+      "quasar": "Dark",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "theme_manager",
+      "layer": "L6",
+      "note": "全局明暗主题（已实现，单例）"
+    },
+    {
+      "quasar": "Dialog",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "DialogService",
+      "layer": "L6",
+      "note": "Dialog 组件封装"
+    },
+    {
+      "quasar": "DropZone",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "DropZoneDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "IconSet",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "IconService",
+      "layer": "L6",
+      "note": "图标集元数据服务"
+    },
+    {
+      "quasar": "Intersection",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "IntersectionDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Lang",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "I18nService",
+      "layer": "L6",
+      "note": "core.i18n.Translator 等价承载"
+    },
+    {
+      "quasar": "Loading",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "LoadingService",
+      "layer": "L6",
+      "note": "Spinner / InnerLoading 组合"
+    },
+    {
+      "quasar": "LoadingBar",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "AjaxBar",
+      "layer": "L6",
+      "note": "QAjaxBar widget 等价承载"
+    },
+    {
+      "quasar": "LocalStorage",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "LocalStorageService",
+      "layer": "L6",
+      "note": "QSettings 持久化等价承载"
+    },
+    {
+      "quasar": "Meta",
+      "upstream_type": "plugin",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "document meta 标签（Web 专属），Qt 用窗口 title 等价，不单列 widget"
+    },
+    {
+      "quasar": "Morph",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "MorphDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Mutation",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "MutationDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Notify",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "NotifyService",
+      "layer": "L6",
+      "note": "Notification widget + 队列管理"
+    },
+    {
+      "quasar": "Platform",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "PlatformService",
+      "layer": "L6",
+      "note": "QSysInfo / QGuiApplication.platformName"
+    },
+    {
+      "quasar": "QAjaxBar",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "AjaxBar",
+      "layer": "L4",
+      "note": "本轮补齐的真实自绘组件（feedback）"
+    },
+    {
+      "quasar": "QAvatar",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Avatar",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QBadge",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Badge",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QBanner",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Banner",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QBar",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Bar",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QBreadcrumbs",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Breadcrumbs",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QBreadcrumbsEl",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "BreadcrumbsEl",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QBtn",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Button",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QBtnDropdown",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "BtnDropdown",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QBtnGroup",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "BtnGroup",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QBtnToggle",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "BtnToggle",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QCard",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Card",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QCardActions",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "CardActions",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QCardSection",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "CardSection",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QCarousel",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Carousel",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QCarouselControl",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Carousel",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QCarouselSlide",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Carousel",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QChatMessage",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "ChatMessage",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QCheckbox",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Checkbox",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QChip",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Chip",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QCircularProgress",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "CircleProgress",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QColor",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ColorPicker",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QDate",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "DatePicker",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QDialog",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Dialog",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QDrawer",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Drawer",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QEditor",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Editor",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QExpansionItem",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ExpansionItem",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QFab",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Fab",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QFabAction",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "FabAction",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QField",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Field",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QFile",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "FileInput",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QFooter",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Footer",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QForm",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Form",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QFormChildMixin",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "Vue mixin（表单校验注入），Qt 用信号/校验器等价"
+    },
+    {
+      "quasar": "QHeader",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Header",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QIcon",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Icon",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QImg",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Image",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QInfiniteScroll",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "InfiniteScroll",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QInnerLoading",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "InnerLoading",
+      "layer": "L4",
+      "note": "本轮补齐的真实自绘组件（feedback）"
+    },
+    {
+      "quasar": "QInput",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Input",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QIntersection",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "DOM IntersectionObserver，Qt 用可见性/几何事件等价，不单列 widget"
+    },
+    {
+      "quasar": "QItem",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Item",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QItemLabel",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ItemLabel",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QItemSection",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ItemSection",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QKnob",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Knob",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QLayout",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Layout",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QLinearProgress",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "LineProgress",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QList",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "List",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QMarkupTable",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "MarkupTable",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QMenu",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Menu",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QNoSsr",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "Vue SSR 服务端渲染控制，桌面 QtWidgets 无对应"
+    },
+    {
+      "quasar": "QOptionGroup",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "OptionGroup",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QPage",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Page",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPageContainer",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "PageContainer",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPageScroller",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "PageScroller",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPageSticky",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "PageSticky",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPagination",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Pagination",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QParallax",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Carousel",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QPopupEdit",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "PopupEdit",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPopupProxy",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "PopupProxy",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QPullToRefresh",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "InfiniteScroll",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QRadio",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Radio",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QRange",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Range",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QRating",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Rating",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QResizeObserver",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "DOM ResizeObserver，Qt 用 resizeEvent 等价"
+    },
+    {
+      "quasar": "QResponsive",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "CSS 媒体查询断点，Qt 用 resizeEvent 等价"
+    },
+    {
+      "quasar": "QRouteTab",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "TabPanels",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QScrollArea",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ScrollArea",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QScrollObserver",
+      "upstream_type": "component",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "DOM 滚动观察，Qt 用 QScrollBar.valueChanged 等价"
+    },
+    {
+      "quasar": "QSelect",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Select",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QSeparator",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Separator",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QSkeleton",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Skeleton",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QSlideItem",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "SlideItem",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QSlider",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Slider",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QSlideTransition",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "SlideTransition",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QSpace",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Space",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QSpinner",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QSpinnerAudio",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerBall",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerBars",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerBox",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerClock",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerComment",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerCube",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerDots",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerFacebook",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerGears",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerGrid",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerHearts",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerHourglass",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerInfinity",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerIos",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerOrbit",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerOval",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerPie",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerPuff",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerRadio",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerRings",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSpinnerTail",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Spinner",
+      "layer": "L1",
+      "note": "归纳到 Spinner（SpinnerType 参数化 23 变体）"
+    },
+    {
+      "quasar": "QSplitter",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Splitter",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QStep",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Stepper",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QStepper",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Stepper",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QStepperNavigation",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Stepper",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QTab",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "TabItem",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QTable",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Table",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QTabPanel",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "TabPanels",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QTabPanels",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "TabPanels",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QTabs",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Tabs",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QTd",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Table",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QTh",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Table",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QTime",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "TimePicker",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QTimeline",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Timeline",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QTimelineEntry",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "TimelineEntry",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QToggle",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Switch",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QToolbar",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Toolbar",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QToolbarTitle",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "ToolbarTitle",
+      "layer": "L2",
+      "note": "本轮补齐的真实自绘组件（containers）"
+    },
+    {
+      "quasar": "QTooltip",
+      "upstream_type": "component",
+      "disposition": "alias",
+      "qt_class": "Tooltip",
+      "layer": "L1",
+      "note": "等价承载到既有真实类"
+    },
+    {
+      "quasar": "QTr",
+      "upstream_type": "component",
+      "disposition": "family",
+      "qt_class": "Table",
+      "layer": "L2",
+      "note": "归纳到参数化组件族成员"
+    },
+    {
+      "quasar": "QTree",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Tree",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "QUploader",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Uploader",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QUploaderAddTrigger",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "UploaderAddTrigger",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QVideo",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "Video",
+      "layer": "L1",
+      "note": "本轮补齐的真实自绘组件（primitives）"
+    },
+    {
+      "quasar": "QVirtualScroll",
+      "upstream_type": "component",
+      "disposition": "widget",
+      "qt_class": "VirtualScroll",
+      "layer": "L3",
+      "note": "本轮补齐的真实自绘组件（data）"
+    },
+    {
+      "quasar": "Resize",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "ResizeDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Ripple",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "RippleDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "Screen",
+      "upstream_type": "plugin",
+      "disposition": "service",
+      "qt_class": "ScreenService",
+      "layer": "L6",
+      "note": "QScreen 尺寸 / DPR 真实能力"
+    },
+    {
+      "quasar": "Scroll",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "ScrollDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "ScrollFire",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "ScrollFireDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "SessionStorage",
+      "upstream_type": "plugin",
+      "disposition": "out_of_scope",
+      "qt_class": null,
+      "layer": null,
+      "note": "浏览器 session 存储，桌面 QtWidgets 无对应"
+    },
+    {
+      "quasar": "TouchHold",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "TouchHoldDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "TouchPan",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "TouchPanDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "TouchRepeat",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "TouchRepeatDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    },
+    {
+      "quasar": "TouchSwipe",
+      "upstream_type": "directive",
+      "disposition": "directive",
+      "qt_class": "TouchSwipeDirective",
+      "layer": "L5",
+      "note": "Vue 指令 → Qt 事件过滤器 QObject"
+    }
+  ],
+  "signature": "598b1ee07709324663abbdab6a121bb7924db38a710a57936dc8198c04a618ae",
+  "generated_at": "2026-11-28T15:44:00+08:00"
+}

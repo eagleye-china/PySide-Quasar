@@ -21,19 +21,28 @@ v1.0 Final
 """
 
 from enum import Enum
-from typing import Optional, Union
 
 from PySide6.QtCore import (
-    Qt, QPropertyAnimation, Property, QEasingCurve, Signal,
-    QRectF, QPointF, QSize,
+    Property,
+    QEasingCurve,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
 )
 from PySide6.QtGui import (
-    QPainter, QColor, QPainterPath, QFont, QFontMetrics, QIcon, QPen,
+    QColor,
+    QFont,
+    QFontMetrics,
+    QIcon,
+    QPainter,
+    QPen,
 )
 
-from ...core.base import QBaseWidget
-from ...core.base import QuasarWidgetMixin
-from ...core.theme import theme_manager, ThemeMode
+from ...core.base import QBaseWidget, QuasarWidgetMixin
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.contrast import get_contrast_color
 from ...core.theme.palette import Color
 
@@ -67,7 +76,7 @@ class _RadioGroup:
 
     def __init__(self) -> None:
         import weakref
-        self._members: "weakref.WeakSet[Radio]" = weakref.WeakSet()
+        self._members: weakref.WeakSet[Radio] = weakref.WeakSet()
 
     def add(self, radio: "Radio") -> None:
         self._members.add(radio)
@@ -107,12 +116,12 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
             keep_color: bool = False,
             left_label: bool = False,
             dense: bool = False,
-            size: Union[int, str, RadioSize] = RadioSize.MD,
+            size: int | str | RadioSize = RadioSize.MD,
             dark: bool = True,
             disabled: bool = False,
-            checked_icon: Optional[Union[str, QIcon]] = None,
-            unchecked_icon: Optional[Union[str, QIcon]] = None,
-            group: Optional[_RadioGroup] = None,
+            checked_icon: str | QIcon | None = None,
+            unchecked_icon: str | QIcon | None = None,
+            group: _RadioGroup | None = None,
             parent=None,
     ) -> None:
         super().__init__(parent)
@@ -132,11 +141,11 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         self._box_size: int = self._resolve_size(size)
 
         # 图标
-        self._checked_icon: Optional[QIcon] = self._coerce_icon(checked_icon)
-        self._unchecked_icon: Optional[QIcon] = self._coerce_icon(unchecked_icon)
+        self._checked_icon: QIcon | None = self._coerce_icon(checked_icon)
+        self._unchecked_icon: QIcon | None = self._coerce_icon(unchecked_icon)
 
         # 互斥组
-        self._group: Optional[_RadioGroup] = group
+        self._group: _RadioGroup | None = group
         self._group_self_owned: bool = False
         if self._group is None:
             self._group = _RadioGroup()
@@ -172,7 +181,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         )
 
         # 主题接入
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -233,7 +242,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         if not self._checked and not self._disabled:
             self.setChecked(True)
 
-    def setColor(self, color: Union[str, Color]) -> None:  # noqa: N802
+    def setColor(self, color: str | Color) -> None:  # noqa: N802
         self._color = QColor(color)
         self.update()
 
@@ -248,11 +257,11 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         if hasattr(self, "_box_size"):
             self._update_geometry()
 
-    def set_checked_icon(self, icon: Optional[Union[str, QIcon]]) -> None:
+    def set_checked_icon(self, icon: str | QIcon | None) -> None:
         self._checked_icon = self._coerce_icon(icon)
         self.update()
 
-    def set_unchecked_icon(self, icon: Optional[Union[str, QIcon]]) -> None:
+    def set_unchecked_icon(self, icon: str | QIcon | None) -> None:
         self._unchecked_icon = self._coerce_icon(icon)
         self.update()
 
@@ -272,7 +281,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         self._update_geometry()
         self.update()
 
-    def set_group(self, group: Optional[_RadioGroup]) -> None:
+    def set_group(self, group: _RadioGroup | None) -> None:
         """切换互斥组；传 None 则自建一个独立组。"""
         if self._group is not None:
             self._group.remove(self)
@@ -336,7 +345,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         super().focusOutEvent(event)
 
     def _on_theme_changed(self, mode: ThemeMode) -> None:
-        try:
+        try:  # noqa: SIM105
             super()._on_theme_changed(mode)
         except AttributeError:
             pass
@@ -354,7 +363,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         self.setFixedSize(total_width, height)
 
     @staticmethod
-    def _resolve_size(size: Union[int, str, RadioSize]) -> int:
+    def _resolve_size(size: int | str | RadioSize) -> int:
         if isinstance(size, RadioSize):
             return size.value
         if isinstance(size, int):
@@ -364,7 +373,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         return RadioSize.MD.value
 
     @staticmethod
-    def _coerce_icon(icon: Optional[Union[str, QIcon]]) -> Optional[QIcon]:
+    def _coerce_icon(icon: str | QIcon | None) -> QIcon | None:
         if isinstance(icon, str):
             return QIcon(icon)
         return icon
@@ -380,10 +389,7 @@ class Radio(QBaseWidget, QuasarWidgetMixin):
         gap = self._gap
 
         # 1. 圆形外框矩形
-        if not self._left_label:
-            box_x = float(edge)
-        else:
-            box_x = float(self.width() - self._box_size - edge)
+        box_x = float(edge) if not self._left_label else float(self.width() - self._box_size - edge)
 
         box_y = (self.height() - self._box_size) / 2.0
         box_rect = QRectF(box_x, box_y, self._box_size, self._box_size)

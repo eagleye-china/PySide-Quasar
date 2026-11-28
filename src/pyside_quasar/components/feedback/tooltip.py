@@ -1,20 +1,24 @@
 # quasar/components/tooltip.py
 from enum import Enum
-from typing import Optional, Union, Tuple
 
 from PySide6.QtCore import (
-    Qt, QPropertyAnimation, QTimer, QPoint, QRectF, QEvent,
-    QEasingCurve, QParallelAnimationGroup
+    QEasingCurve,
+    QEvent,
+    QParallelAnimationGroup,
+    QPoint,
+    QPropertyAnimation,
+    QRectF,
+    Qt,
+    QTimer,
 )
-from PySide6.QtGui import (
-    QPainter, QColor, QPainterPath, QFont, QPen, QGuiApplication,
-    QPaintEvent
-)
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QPainter, QPainterPath, QPaintEvent, QPen
 from PySide6.QtWidgets import QWidget
 
 from ...core.base import QBaseWidget
+
 # ★ 引入主题管理器和基类
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
+from ...core.theme.palette import Color
 
 
 class TooltipTransition(Enum):
@@ -46,16 +50,16 @@ class Tooltip(QBaseWidget):
     def __init__(
             self,
             text: str = "",
-            target: Optional[QWidget] = None,
-            anchor: Union[str, TooltipPosition] = "bottom middle",
-            self_anchor: Union[str, TooltipPosition] = "top middle",
-            offset: Tuple[int, int] = (14, 14),
+            target: QWidget | None = None,
+            anchor: str | TooltipPosition = "bottom middle",
+            self_anchor: str | TooltipPosition = "top middle",
+            offset: tuple[int, int] = (14, 14),
             show_delay: int = 0,
             hide_delay: int = 0,
             transition: TooltipTransition = TooltipTransition.JUMP,
             transition_duration: int = 300,
             max_width: int = 300,
-            content_widget: Optional[QWidget] = None,
+            content_widget: QWidget | None = None,
             parent=None,
     ):
         super().__init__(parent)
@@ -130,14 +134,14 @@ class Tooltip(QBaseWidget):
         if self._target:
             self._target.installEventFilter(self)
 
-    def set_anchor(self, anchor: Union[str, TooltipPosition],
-                   self_anchor: Union[str, TooltipPosition]):
+    def set_anchor(self, anchor: str | TooltipPosition,
+                   self_anchor: str | TooltipPosition):
         self._anchor = self._parse_anchor(anchor)
         self._self_anchor = self._parse_anchor(self_anchor)
         if self.isVisible():
             self._update_position()
 
-    def set_offset(self, offset: Tuple[int, int]):
+    def set_offset(self, offset: tuple[int, int]):
         self._offset = offset
         if self.isVisible():
             self._update_position()
@@ -159,7 +163,7 @@ class Tooltip(QBaseWidget):
     # 内部逻辑
     # ==========================================================
     @staticmethod
-    def _parse_anchor(anchor: Union[str, TooltipPosition]) -> Tuple[str, str]:
+    def _parse_anchor(anchor: str | TooltipPosition) -> tuple[str, str]:
         if isinstance(anchor, TooltipPosition):
             return anchor.value
         parts = anchor.lower().split()
@@ -289,7 +293,7 @@ class Tooltip(QBaseWidget):
     # 核心：Anchor / Self 定位算法
     # ==========================================================
     @staticmethod
-    def _get_point(rect: QRectF, point: Tuple[str, str], is_rtl: bool = False) -> QPoint:
+    def _get_point(rect: QRectF, point: tuple[str, str], is_rtl: bool = False) -> QPoint:
         v, h = point
         if h == "start":
             h = "right" if is_rtl else "left"
@@ -364,11 +368,11 @@ class Tooltip(QBaseWidget):
         if theme_manager.is_dark():
             bg_color = QColor(30, 39, 46, 240)
             border_color = QColor(255, 255, 255, 30)
-            text_color = QColor("#ffffff")
+            text_color = QColor(Color.WHITE)
         else:
             bg_color = QColor(255, 255, 255, 240)
             border_color = QColor(0, 0, 0, 30)
-            text_color = QColor("#333333")
+            text_color = QColor(theme_manager.get_color("text_primary"))
 
         v_anchor, h_anchor = self._anchor
 

@@ -28,14 +28,27 @@ import math
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Union, Optional
 
 from PySide6.QtCore import (
-    Qt, QTimer, QRectF, QSize, QPointF, QPropertyAnimation, QEasingCurve, Property,
+    Property,
+    QEasingCurve,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
 )
 from PySide6.QtGui import (
-    QPainter, QColor, QPen, QIcon, QPainterPath, QLinearGradient, QBrush,
-    QFocusEvent, QFontMetrics,
+    QBrush,
+    QColor,
+    QFocusEvent,
+    QFontMetrics,
+    QIcon,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
 )
 from PySide6.QtWidgets import QPushButton
 from typing_extensions import override
@@ -72,7 +85,7 @@ class ButtonSize(Enum):
 _SIZE_MAP = {"xs": 20, "sm": 24, "md": 32, "lg": 40, "xl": 48}
 
 
-def _parse_size(size: Union[int, str, ButtonSize]) -> int:
+def _parse_size(size: int | str | ButtonSize) -> int:
     if isinstance(size, ButtonSize):
         return max(8, size.value)
     if isinstance(size, int):
@@ -110,25 +123,25 @@ class Button(QPushButton, QuasarWidgetMixin):
     def __init__(
             self,
             text: str = "",
-            icon: Optional[Union[str, QIcon]] = None,
-            icon_right: Optional[Union[str, QIcon]] = None,
+            icon: str | QIcon | None = None,
+            icon_right: str | QIcon | None = None,
             color: str = Color.PRIMARY,
-            text_color: Optional[str] = None,
-            variant: Union[ButtonVariant, str] = ButtonVariant.FILLED,
-            shape: Union[ButtonShape, str] = ButtonShape.ROUNDED,
-            size: Union[int, str, ButtonSize] = ButtonSize.MD,
+            text_color: str | None = None,
+            variant: ButtonVariant | str = ButtonVariant.FILLED,
+            shape: ButtonShape | str = ButtonShape.ROUNDED,
+            size: int | str | ButtonSize = ButtonSize.MD,
             fab: bool = False,
             fab_mini: bool = False,
             unelevated: bool = False,
             glossy: bool = False,
             stack: bool = False,
             no_caps: bool = False,
-            padding: Optional[str] = None,
+            padding: str | None = None,
             ripple: bool = True,
             ellipsis: bool = True,
             # 焦点环属性
             focus_ring_width: int = 2,
-            focus_color: Optional[str] = None,
+            focus_color: str | None = None,
             focus_ring_enabled: bool = True,
             keep_focus_ring_on_click: bool = False,
             parent=None,
@@ -190,7 +203,7 @@ class Button(QPushButton, QuasarWidgetMixin):
 
         # Loading
         self._is_loading = False
-        self._percentage: Optional[float] = None
+        self._percentage: float | None = None
         self._loading_angle = 0
         self._loading_timer = QTimer(self)
         self._loading_timer.setInterval(50)
@@ -200,10 +213,10 @@ class Button(QPushButton, QuasarWidgetMixin):
         self._ripple_pos = QPointF(0, 0)
         self._ripple_radius = 0.0
         self._ripple_opacity = 0.0
-        self._ripple_anim: Optional[QPropertyAnimation] = None
+        self._ripple_anim: QPropertyAnimation | None = None
 
         # 屏蔽 Qt 原生焦点虚线框
-        self.setStyleSheet(""" 
+        self.setStyleSheet("""
             QPushButton {
                 border: none;
                 background: transparent;
@@ -214,6 +227,11 @@ class Button(QPushButton, QuasarWidgetMixin):
         self.setAccessibleName(text.strip() if text and text.strip() else "button")
 
     # ============ Public 只读属性 ============
+    @property
+    def variant(self) -> ButtonVariant:
+        """当前按钮变体（只读；构造时经 ``variant=`` 设定）。"""
+        return self._variant
+
     @property
     def is_loading(self) -> bool:
         return self._is_loading
@@ -377,7 +395,7 @@ class Button(QPushButton, QuasarWidgetMixin):
         super().focusOutEvent(event)
 
     # -------- Public API --------
-    def set_loading(self, loading: bool, percentage: Optional[float] = None):
+    def set_loading(self, loading: bool, percentage: float | None = None):
         """
         切换加载态。
         注意：v2.1 起不再内部调用 setEnabled(False)，避免覆盖用户已有的禁用状态；
@@ -391,7 +409,7 @@ class Button(QPushButton, QuasarWidgetMixin):
             self._loading_timer.stop()
         self.update()
 
-    def set_percentage(self, value: Optional[float]):
+    def set_percentage(self, value: float | None):
         self._percentage = value
         self.update()
 
@@ -457,11 +475,10 @@ class Button(QPushButton, QuasarWidgetMixin):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(pen_color, 2))
             painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius, radius)
-        elif self._variant == ButtonVariant.FLAT:
-            if state.hover and not state.disabled:
-                painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor(theme_manager.get_color("hover")))
-                painter.drawRoundedRect(rect, radius, radius)
+        elif self._variant == ButtonVariant.FLAT and state.hover and not state.disabled:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(theme_manager.get_color("hover")))
+            painter.drawRoundedRect(rect, radius, radius)
 
         # Ripple
         if (self._ripple_radius > 0 and self._ripple_opacity > 0
@@ -488,10 +505,7 @@ class Button(QPushButton, QuasarWidgetMixin):
         is_flat_or_outline = self._variant in (ButtonVariant.OUTLINE, ButtonVariant.FLAT)
 
         if is_flat_or_outline:
-            if self._explicit_text_color:
-                fg = QColor(self._explicit_text_color)
-            else:
-                fg = QColor(base)
+            fg = QColor(self._explicit_text_color) if self._explicit_text_color else QColor(base)
             if state.disabled:
                 fg.setAlpha(120)
 
@@ -708,7 +722,7 @@ class Button(QPushButton, QuasarWidgetMixin):
     @staticmethod
     def _draw_stack_content(painter: QPainter, content: QRectF, fm: QFontMetrics,
                             display_text: str, text_w: int,
-                            left_icon: Optional[QIcon], icon_sz: int, pad_inner: float):
+                            left_icon: QIcon | None, icon_sz: int, pad_inner: float):
         """✅ 修复 BUG-5：stack 模式三支独立处理，垂直居中都以实际行高计算。"""
         cx = content.left() + content.width() / 2.0
         cy = content.top() + content.height() / 2.0
@@ -790,7 +804,7 @@ class Button(QPushButton, QuasarWidgetMixin):
         return t if self._no_caps else t.upper()
 
     @staticmethod
-    def _coerce_icon(icon: Optional[Union[str, QIcon]]) -> Optional[QIcon]:
+    def _coerce_icon(icon: str | QIcon | None) -> QIcon | None:
         if icon is None:
             return None
         if isinstance(icon, str):

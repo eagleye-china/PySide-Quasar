@@ -1,5 +1,5 @@
 # src/pyside_quasar/core/router/router.py
-from typing import Dict, Callable, Optional
+from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QStackedWidget, QWidget
@@ -7,16 +7,16 @@ from PySide6.QtWidgets import QStackedWidget, QWidget
 
 class Router(QObject):
     """全局路由管理器"""
-    routeChanged = Signal(str)
+    routeChanged = Signal(str)  # noqa: N815
 
     def __init__(self, stack: QStackedWidget):
         super().__init__()
         self._stack = stack
-        self._routes: Dict[str, QWidget] = {}
-        self._guards: Dict[str, Callable[[], bool]] = {}
+        self._routes: dict[str, QWidget] = {}
+        self._guards: dict[str, Callable[[], bool]] = {}
         self._current = ""
 
-    def register(self, path: str, page: QWidget, guard: Optional[Callable[[], bool]] = None):
+    def register(self, path: str, page: QWidget, guard: Callable[[], bool] | None = None):
         """注册路由与守卫"""
         self._routes[path] = page
         self._stack.addWidget(page)

@@ -1,167 +1,200 @@
-# PySide-Quasar ⚛️
+# PySide-Quasar 1.0.0
 
-> **Enterprise-grade UI components for PySide. Quasar aesthetics, Pure QPainter, Zero QSS.**
+<p align="center">
+  <img src="resources/icons/pyside-quasar-sealed.svg"
+       alt="pyside-quasar 1.0.0 SEALED emblem" width="168">
+</p>
 
-**English** | [简体中文](https://github.com/eagleye-china/pyside-quasar/blob/master/README_zh.md)
+> **Enterprise-grade QtWidgets components inspired by Quasar. Pure QPainter. Zero QSS. High-DPI ready.**
+
+**English** | [简体中文](README_zh.md)
 
 [![PyPI version](https://img.shields.io/pypi/v/pyside-quasar?color=blue&label=PyPI)](https://pypi.org/project/pyside-quasar/)
 [![Python Version](https://img.shields.io/pypi/pyversions/pyside-quasar)](https://pypi.org/project/pyside-quasar/)
-[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/eagleye-china/pyside-quasar/blob/master/LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/eagleye-china/pyside-quasar?style=social)](https://github.com/eagleye-china/pyside-quasar)
-**PySide-Quasar** is a modern, enterprise-grade UI component framework for PySide. Inspired by the design language of Vue's *Quasar Framework*, it brings Material Design aesthetics to desktop applications using **pure `QPainter` rendering** with **ZERO QSS (Qt Style Sheets) dependencies**. 
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-It eliminates the common pain points of QSS—such as cross-platform rendering inconsistencies, performance bottlenecks, and style breakages—making it the perfect choice for industrial control panels, monitoring dashboards, and complex enterprise desktop clients.
+**PySide-Quasar** is an enterprise UI component framework for PySide6, inspired by the design
+language of Vue's *Quasar Framework*. It renders every self-drawn component natively with
+`QPainter` — **zero QSS dependencies** — avoiding cross-platform style breakage and
+high-DPI blurriness. Ideal for industrial control panels, monitoring dashboards, and
+data-intensive desktop clients.
 
----
-
-## 📸 Gallery
-
-> 💡 *Here is a preview of the core components. (Replace the image URLs below with your actual GIFs!)*
-
-| Components | Showcase |
-| :---: | :---: |
-| **Buttons & Checkboxes** | <img src="https://via.placeholder.com/600x300/1E1E1E/D4D4D4?text=Buttons+and+Checkboxes+GIF" alt="Buttons and Checkboxes" width="400"/> |
-| **Dialogs & Badges** | <img src="https://via.placeholder.com/600x300/1E1E1E/D4D4D4?text=Dialog+and+Badge+GIF" alt="Dialog and Badge" width="400"/> |
-
----
-
-## 🤔 Why PySide-Quasar? (The "Zero QSS" Philosophy)
-
-Traditional PySide/PyQt applications rely heavily on QSS. While fine for small apps, QSS scales poorly in enterprise systems. Here is why we went completely QSS-free:
-
-| Feature | Traditional QSS Approach | **PySide-Quasar (Our Approach)** |
-| :--- | :--- | :--- |
-| **Rendering** | OS-dependent, often buggy with complex gradients. | **Pixel-perfect** across Windows, macOS, and Linux. |
-| **Performance** | High CPU usage during rapid updates (e.g., industrial data). | **Blazing fast** with optimized native `QPainter`. |
-| **High-DPI (4K)** | Blurry borders, broken scaling, jagged edges. | **Crisp & Sharp** automatically adapts to devicePixelRatio. |
-| **Maintenance** | Hundreds of lines of unstructured CSS-like strings. | **Clean Python** with strongly-typed APIs and theme engines. |
-| **PySide7/8 Future**| Style breakages requiring extensive rewrites. | **Future-proof**, seamlessly migrates to future PySide versions. |
+> **Current scope — full-ecosystem parity.** Every in-scope member of Quasar **2.35.5**'s
+> official `dist/api` (**156 entries**: 123 components + 13 directives + 20 plugins) has a
+> real QtWidgets class or `QObject` service. The 10 Web/Vue-only entries are registered as
+> out-of-scope rather than faked with stubs. The generated ledger is
+> [docs/CATALOG.md](docs/CATALOG.md); its sole upstream source is pyside-nova's ratified
+> `manifest-2.35.5.json`.
+>
+> Version imprint: `pinned = 2.35.5`, `observed = 2.36.0` (registered only, not projected —
+> same discipline as pyside-nova).
+>
+> *Historical note:* the 15:02 "1.0.0 sealed release / no further maintenance" position was
+> superseded by the CSA directive to complete the whole ecosystem. Version metadata stays
+> `1.0.0`; no version bump is performed without CSA approval.
 
 ---
 
-## ✨ Core Features
-
-- 🚀 **Zero QSS Dependency** – Everything is drawn natively via `QPainter`.
-- 🧩 **Quasar-Inspired Design** – Beautiful Material Design components with smooth micro-animations.
-- 🔮 **Future-Proof API** – Built on an abstraction layer. Currently binds to `PySide6`, but fully prepared for `PySide7/8`.
-- 🖥️ **4K / Retina Ready** – Deeply optimized for High-DPI screens. No more blurry icons or jagged lines.
-- 🎨 **Dynamic Theme Engine** – Native Light/Dark mode support. Automatic high-contrast text calculation.
-- 🛡️ **Enterprise-Grade Typed** – 100% Type hints. Perfect for PyCharm/VSCode intellisense and strict CI pipelines.
-- 📦 **Lightweight & Packable** – No WebViews, no heavy assets. Very friendly for `PyInstaller`.
-
----
-
-## 📦 Installation
+## Quick Start
 
 ```bash
-pip install pyside-quasar
+pip install pyside-quasar==1.0.0
 ```
-
-**Dependencies:**
-- `PySide6 >= 6.6.0`
-- `typing-extensions`
-
----
-
-## 🚀 Quick Start
 
 ```python
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout
-from pyside_quasar.components import Button, Checkbox, Dialog
-from pyside_quasar.theme import QuasarTheme
+from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
+from pyside_quasar import Button, Card, Checkbox, theme_manager, ThemeMode
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    
-    # 1. Apply Dark Theme (Native rendering)
-    QuasarTheme.apply_dark()
+app = QApplication(sys.argv)
+theme_manager.set_mode(ThemeMode.DARK)
 
-    # 2. Create your main window
-    win = QMainWindow()
-    win.resize(800, 600)
-    win.setWindowTitle("PySide-Quasar Demo")
-
-    # 3. Use pure QPainter components
-    central = QWidget()
-    layout = QVBoxLayout(central)
-    
-    btn = Button(text="Open Dialog", color="primary", size="lg")
-    chk = Checkbox(text="Enable Advanced Settings", checked=True)
-    
-    layout.addWidget(btn)
-    layout.addWidget(chk)
-    win.setCentralWidget(central)
-    
-    win.show()
-    sys.exit(app.exec())
+root = QWidget()
+layout = QVBoxLayout(root)
+layout.addWidget(Button("Open"))
+layout.addWidget(Checkbox("Enable advanced", checked=True))
+layout.addWidget(Card())
+root.show()
+sys.exit(app.exec())
 ```
 
----
-
-## 🧩 Components Ecosystem
-
-We are actively expanding the ecosystem. Here is the current status:
-
-| Module | Stable Components | In Development |
-| :--- | :--- | :--- |
-| **Primitives** | `Button`, `Checkbox`, `Avatar`, `Badge` | `Input`, `Switch`, `Select` |
-| **Containers** | `Dialog` | `Card`, `Tabs`, `Drawer` |
-| **Feedback** | - | `Toast`, `Notify`, `Progress` |
-| **Data** | - | `Table`, `Pagination` |
+Full guide: [docs/quickstart.md](docs/quickstart.md) · [docs/theming.md](docs/theming.md)
 
 ---
 
-## 🎨 Theming System
+## Components (full ecosystem)
 
-Say goodbye to messy stylesheets. Control your entire app's look with Python.
+| Layer | Real Qt carriers |
+|---|---|
+| **L0 core** | `theme_manager` `ThemeManager` `Color` `Token` `EventBus` `Store` `Router` `Translator` `Validator` `QuasarPainted` `PaintSpec` |
+| **L1 primitives** | `Button` `Input` `Checkbox` `Switch` `Radio` `Chip` `Slider` `Range` `Spinner`+`SpinnerType` (23 variants) `Rating` `Knob` `Banner` `Breadcrumbs` `Icon` `Separator` `Space` `Skeleton` `ColorPicker` `DatePicker` `TimePicker` `FileInput` `Editor` `Uploader` `Video` `Image` `Form` `BtnDropdown` `BtnGroup` `BtnToggle` `Fab` `FabAction` |
+| **L2 containers** | `Card` `Tabs` `Dialog` `Bar` `Toolbar` `Header` `Footer` `Page` `PageContainer` `Drawer` `ExpansionItem` `Splitter` `Menu` `PopupProxy` `PopupEdit` `List` `Item` `ScrollArea` `Layout` `Stepper` `Timeline` `Carousel` `TabPanels` |
+| **L3 data** | `Table` (+`TableModel` / `TableDelegate`) `MarkupTable` `Tree` `Select` `Pagination` `VirtualScroll` `InfiniteScroll` |
+| **L4 feedback** | `Toast` `Tooltip` `Notification`+`NotificationRegistry` `AjaxBar` `InnerLoading` `BottomSheet` |
+| **L5 directives** | 13 real `QObject` event-filter carriers (`RippleDirective`, `TouchSwipeDirective`, …) |
+| **L6 services** | 13 real `QObject` services (`ScreenService`, `PlatformService`, `NotifyService`, `LocalStorageService`, …) |
+| **Shells** | `MainLayout` `AuthLayout` `BlankLayout` `QuasarLayout` · `LoginPage` `DashboardPage` `SettingsPage` `QuasarPage` |
+
+Programmatic check:
 
 ```python
-from pyside_quasar.theme import QuasarTheme
-
-# 1. Toggle Light/Dark mode
-QuasarTheme.apply_light()
-QuasarTheme.apply_dark()
-
-# 2. Set your enterprise brand color
-QuasarTheme.set_brand_color("#1976D2")
-
-# 3. Global border radius configuration
-QuasarTheme.set_border_radius(6)
+import pyside_quasar as pq
+assert all(pq.get_available_components().values())   # 185 public names, 100% resolvable
 ```
 
+### Scope (honest boundary)
+
+The ledger is **not** a 1:1 claim of 156 fully-replicated Quasar APIs:
+
+- `widget` (67) / `alias` (20) / `family` (30) / `directive` (13) / `service` (16) = **146
+  in-scope** entries, each backed by a real, instantiable Qt class or QObject service.
+- `out_of_scope` (10) = Web/Vue/browser-only semantics (`QNoSsr`, `QFormChildMixin`,
+  `QIntersection`, `QResizeObserver`, `QScrollObserver`, `QResponsive`, `AddressbarColor`,
+  `AppWakeLock`, `Meta`, `SessionStorage`). They are registered explicitly, never counted as
+  covered and never faked with empty stubs.
+- 23 `QSpinner*` variants are one parameterised `Spinner` + `SpinnerType` enum, not 23 shells.
+- Widget specs are declarative semantic carriers; interaction depth is graded (`custom` =
+  full interaction). **No padding of the coverage number.**
+
+See [docs/CATALOG.md](docs/CATALOG.md) for the script-generated, signature-sealed ledger.
+
 ---
 
-## 📐 Roadmap & Version Strategy
+## Theming
 
-Because our package name **`pyside-quasar`** does not contain a version number, you are protected from ecosystem churn.
+Single source of truth: `theme_manager` + `Color`. No hardcoded colors in components.
 
-- **`v1.x`** – Active development, binding to **PySide6**.
-- **`v2.x`** – Seamless transition to **PySide7** (Zero code changes for UI layers).
-- **`v3.x`** – Future-ready for **PySide8**.
+```python
+from pyside_quasar import theme_manager, ThemeMode
+
+theme_manager.set_mode(ThemeMode.LIGHT)
+theme_manager.toggle()
+print(theme_manager.get_color("primary"))
+theme_manager.themeChanged.connect(lambda mode: print("theme ->", mode))
+```
+
+> On Windows the gallery also keeps the **native title bar** in sync with the theme
+> through DWM (`utils/window_utils.py`); `QPalette` cannot reach OS-drawn non-client areas.
 
 ---
 
-## 🤝 Contributing
+## Sealed emblem
 
-We welcome contributions from the global community! Whether it's a bug report, a new component, or a documentation fix, your help is appreciated.
+The flagship sealed emblem lives in [`resources/icons/`](resources/icons/):
+
+| Artifact | Role |
+|---|---|
+| `pyside-quasar-sealed.svg` | **Only hand-authored source** — alloy plate, gold seal rim, geometric `Q`, six layer nodes (L1–L6), dashed ledger orbit; the ribbon engraves `v1.0.0` |
+| `pyside-quasar-sealed_{16..512}.png` | 8 generated raster sizes |
+| `pyside-quasar-sealed.ico` | Generated multi-size ICO (16→256) for the Windows title bar / taskbar |
+| `manifest.json` | Generated sha256 ledger for the source and every artifact |
 
 ```bash
-# Clone the repository
-git clone https://github.com/eagleye-china/pyside-quasar.git
-cd pyside-quasar
-
-# Install in editable mode for development
-pip install -e .
-
-# Build the package
-python -m build
+python scripts/gen_sealed_icon.py          # regenerate from the SVG
+python scripts/gen_sealed_icon.py --check  # idempotence gate (hash-only, cross-platform)
 ```
 
-If you find this project useful, please consider giving it a ⭐️ on GitHub! It means a lot to us.
+> The version imprint is part of the artwork: **bumping the package version requires editing
+> the SVG and re-running the generator**. Generated artifacts must never be hand-edited.
+> `--check` compares hashes only (never re-renders pixels), so Linux and Windows CI agree.
 
 ---
 
-## 📜 License
+## Component gallery
 
-MIT License. Commercial use is allowed. See the [LICENSE](LICENSE) file for details.
+```bash
+python gallery/gallery.py                 # open the window
+python gallery/gallery.py --smoke        # headless build + grab, CI-ready
+python gallery/gallery.py --shot out.png # export a screenshot and exit
+```
+
+The gallery is **catalog-driven**: it reads `parity/quasar_catalog.json` at runtime instead of
+hand-listing the 156 upstream entries. 9 pages (overview / L1–L4 / L5 directives / L6 services /
+shells & templates / out-of-scope), 138 cards, 99 real `QWidget` instances plus 13 QObject
+service registrations. It uses the sealed emblem as both the window and application icon
+(with an explicit Windows AppUserModelID), and on Windows the **native title bar follows the
+theme** — `DARK` → immersive dark, `LIGHT` → light, re-applied on every toggle through the
+existing `utils/window_utils.py` DWM wrapper. The shell itself stays Zero-QSS
+(`QPalette` + semantic tokens only).
+
+---
+
+## Project entry
+
+[`PROMPT.md`](PROMPT.md) is the self-contained cross-session hand-off prompt with a complete
+state snapshot: law-source chain, 156-entry ledger, API surface, eight quality gates,
+working-tree / release boundaries, environment pitfalls and the resume protocol. **Read it first
+when resuming work on this repository** — the on-disk copy is the single source of truth.
+
+---
+
+## Quality gates
+
+```bash
+python scripts/gen_catalog.py --check      # ledger idempotence (156 entries)
+python scripts/gen_sealed_icon.py --check  # sealed emblem idempotence
+python scripts/check_catalog.py            # 11 catalog law-source checks
+python scripts/check_constitution.py       # 8 architecture constitution gates
+pytest -q                                 # headless tests (QT_QPA_PLATFORM=offscreen)
+python gallery/gallery.py --smoke         # gallery smoke (156 entries / 9 pages)
+ruff check src/ tests/ scripts/ gallery/   # static
+import-linter lint                        # layer contracts
+mkdocs build --strict                     # docs
+```
+
+CI runs all of them on every push. See [docs/architecture.md](docs/architecture.md).
+
+---
+
+## Relationship to pyside-nova
+
+Both are "Inspired by Quasar" sister projects with different stacks: pyside-quasar uses
+QtWidgets + QPainter; **pyside-nova** uses QtQuick / QML. They share the design inspiration
+and the ratified Quasar 2.35.5 upstream ledger, not the code or API. No fork / port /
+derived-from claim.
+
+---
+
+## License
+
+MIT. Commercial use allowed. See [LICENSE](LICENSE).

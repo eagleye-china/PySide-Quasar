@@ -16,18 +16,29 @@ v2.3 修复清单
 """
 
 from enum import Enum
-from typing import Optional, Union
 
 from PySide6.QtCore import (
-    Qt, QPropertyAnimation, Property, QEasingCurve, Signal,
-    QRectF, QPointF, QSize,
+    Property,
+    QEasingCurve,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
 )
 from PySide6.QtGui import (
-    QPainter, QColor, QPainterPath, QFont, QFontMetrics, QIcon, QPen,
+    QColor,
+    QFont,
+    QFontMetrics,
+    QIcon,
+    QPainter,
+    QPainterPath,
+    QPen,
 )
 
 from ...core.base import QBaseWidget
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.contrast import get_contrast_color
 from ...core.theme.palette import Color
 
@@ -64,7 +75,7 @@ class Checkbox(QBaseWidget):
     键盘焦点环、无障碍支持。
     """
     toggled = Signal(bool)
-    stateChanged = Signal(int)
+    stateChanged = Signal(int)  # noqa: N815
 
     _FOCUS_RING_WIDTH = 2.0
     _FOCUS_RING_OFFSET = 2.5
@@ -77,12 +88,12 @@ class Checkbox(QBaseWidget):
             keep_color: bool = False,
             left_label: bool = False,
             dense: bool = False,
-            size: Union[int, str, CheckboxSize] = CheckboxSize.MD,
+            size: int | str | CheckboxSize = CheckboxSize.MD,
             dark: bool = True,
             disabled: bool = False,
-            checked_icon: Optional[Union[str, QIcon]] = None,
-            unchecked_icon: Optional[Union[str, QIcon]] = None,
-            indeterminate_icon: Optional[Union[str, QIcon]] = None,
+            checked_icon: str | QIcon | None = None,
+            unchecked_icon: str | QIcon | None = None,
+            indeterminate_icon: str | QIcon | None = None,
             toggle_indeterminate: bool = False,
             toggle_order: str = "tf",
             parent=None,
@@ -115,9 +126,9 @@ class Checkbox(QBaseWidget):
             self._box_size = CheckboxSize.MD.value
 
         # 图标
-        self._checked_icon: Optional[QIcon] = self._coerce_icon(checked_icon)
-        self._unchecked_icon: Optional[QIcon] = self._coerce_icon(unchecked_icon)
-        self._indeterminate_icon: Optional[QIcon] = self._coerce_icon(indeterminate_icon)
+        self._checked_icon: QIcon | None = self._coerce_icon(checked_icon)
+        self._unchecked_icon: QIcon | None = self._coerce_icon(unchecked_icon)
+        self._indeterminate_icon: QIcon | None = self._coerce_icon(indeterminate_icon)
 
         # 状态
         self._state = CheckboxState.CHECKED if checked else CheckboxState.UNCHECKED
@@ -147,7 +158,7 @@ class Checkbox(QBaseWidget):
             text.strip() if text and text.strip() else "Checkbox"
         )
 
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -186,7 +197,7 @@ class Checkbox(QBaseWidget):
     def setIndeterminate(self, indeterminate: bool):
         self._set_state(CheckboxState.INDETERMINATE if indeterminate else CheckboxState.UNCHECKED)
 
-    def setColor(self, color: Union[str, Color]):
+    def setColor(self, color: str | Color):
         self._color = QColor(color)
         self.update()
 
@@ -201,15 +212,15 @@ class Checkbox(QBaseWidget):
         if hasattr(self, "_box_size"):
             self._update_geometry()
 
-    def set_checked_icon(self, icon: Optional[Union[str, QIcon]]):
+    def set_checked_icon(self, icon: str | QIcon | None):
         self._checked_icon = self._coerce_icon(icon)
         self.update()
 
-    def set_unchecked_icon(self, icon: Optional[Union[str, QIcon]]):
+    def set_unchecked_icon(self, icon: str | QIcon | None):
         self._unchecked_icon = self._coerce_icon(icon)
         self.update()
 
-    def set_indeterminate_icon(self, icon: Optional[Union[str, QIcon]]):
+    def set_indeterminate_icon(self, icon: str | QIcon | None):
         self._indeterminate_icon = self._coerce_icon(icon)
         self.update()
 
@@ -328,7 +339,7 @@ class Checkbox(QBaseWidget):
         super().focusOutEvent(event)
 
     def _on_theme_changed(self, mode: ThemeMode):
-        try:
+        try:  # noqa: SIM105
             super()._on_theme_changed(mode)
         except AttributeError:
             pass
@@ -347,7 +358,7 @@ class Checkbox(QBaseWidget):
         self.setFixedSize(total_width, height)
 
     @staticmethod
-    def _coerce_icon(icon: Optional[Union[str, QIcon]]) -> Optional[QIcon]:
+    def _coerce_icon(icon: str | QIcon | None) -> QIcon | None:
         if isinstance(icon, str):
             return QIcon(icon)
         return icon
@@ -363,10 +374,7 @@ class Checkbox(QBaseWidget):
         gap = self._gap
 
         # 1. 方框矩形
-        if not self._left_label:
-            box_x = float(edge)
-        else:
-            box_x = float(self.width() - self._box_size - edge)
+        box_x = float(edge) if not self._left_label else float(self.width() - self._box_size - edge)
 
         box_y = (self.height() - self._box_size) / 2.0
         box_rect = QRectF(box_x, box_y, self._box_size, self._box_size)

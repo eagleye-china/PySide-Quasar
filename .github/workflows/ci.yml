@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.10", "3.12"]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONPATH: src
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e ".[test,lint]"
+      - name: 全生态台账生成器幂等
+        run: python scripts/gen_catalog.py --check
+      - name: 封版徽标生成器幂等
+        run: python scripts/gen_sealed_icon.py --check
+      - name: 全生态对标台账机检
+        run: python scripts/check_catalog.py
+      - name: 宪法静态门禁
+        run: python scripts/check_constitution.py
+      - name: 单元测试（无头）
+        run: pytest -q
+      - name: 组件画廊离屏自检（catalog 驱动）
+        run: python gallery/gallery.py --smoke
+      - name: ruff
+        run: ruff check src/ tests/ scripts/ gallery/
+      - name: 分层契约（import-linter）
+        run: import-linter lint

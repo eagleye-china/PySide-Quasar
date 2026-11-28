@@ -1,5 +1,6 @@
 # src/pyside_quasar/core/theme/manager.py
 from enum import Enum
+
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication
 
@@ -12,14 +13,17 @@ class ThemeMode(Enum):
 class ThemeManager(QObject):
     """全局主题管理器 (单例)"""
     _instance = None
-    themeChanged = Signal(ThemeMode)
+    themeChanged = Signal(ThemeMode)  # noqa: N815
 
     def __new__(cls, *args, **kwargs):
         if not cls._instance:
-            cls._instance = super(ThemeManager, cls).__new__(cls, *args, **kwargs)
+            cls._instance = super().__new__(cls, *args, **kwargs)
         return cls._instance
 
     def __init__(self):
+        # 单例：__new__ 可能返回已初始化实例，父类 QObject 不可重复初始化。
+        if getattr(self, '_initialized', False):
+            return
         super().__init__()
         if not hasattr(self, '_initialized'):
             self._mode = ThemeMode.DARK  # 默认深色
@@ -33,7 +37,12 @@ class ThemeManager(QObject):
                     "text_primary": "#FFFFFF",  # 主文字
                     "text_secondary": "#90A4AE",  # 副文字
                     "hover": "rgba(255,255,255,0.08)",  # 悬浮背景
-                    "primary": "#1976D2"
+                    "primary": "#1976D2",  # 品牌主色
+                    "negative": "#EF5350",  # 危险 / 关闭
+                    "positive": "#66BB6A",  # 成功
+                    "warning": "#FFA726",  # 警告
+                    "text_on_primary": "#FFFFFF",  # 主色上的文字
+                    "on_surface": "rgba(0,0,0,0.10)",  # 卡片内原生按钮底
                 },
                 ThemeMode.LIGHT: {
                     "background": "#F5F5F5",
@@ -42,7 +51,12 @@ class ThemeManager(QObject):
                     "text_primary": "#212121",
                     "text_secondary": "#757575",
                     "hover": "rgba(0,0,0,0.05)",
-                    "primary": "#1976D2"
+                    "primary": "#1976D2",
+                    "negative": "#C62828",
+                    "positive": "#2E7D32",
+                    "warning": "#EF6C00",
+                    "text_on_primary": "#FFFFFF",
+                    "on_surface": "rgba(0,0,0,0.06)",
                 }
             }
             self._initialized = True
@@ -70,7 +84,8 @@ class ThemeManager(QObject):
     def _apply_global_qss(self):
         """统一应用到原生基础控件和滚动条"""
         app = QApplication.instance()
-        if not app: return
+        if not app:
+            return
 
         bg = self.get_color("background")
         border = self.get_color("border")

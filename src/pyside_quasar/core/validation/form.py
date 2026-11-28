@@ -1,5 +1,4 @@
 # src/pyside_quasar/core/validation/form.py
-from typing import Dict, List
 
 from .rule import ValidationRule
 
@@ -8,9 +7,9 @@ class FormValidator:
     """表单聚合校验器"""
 
     def __init__(self):
-        self._fields: Dict[str, dict] = {}
+        self._fields: dict[str, dict] = {}
 
-    def add_field(self, field_id: str, widget, rules: List[ValidationRule]):
+    def add_field(self, field_id: str, widget, rules: list[ValidationRule]):
         self._fields[field_id] = {
             "widget": widget,
             "rules": rules
@@ -19,7 +18,7 @@ class FormValidator:
     def validate(self) -> bool:
         """校验所有字段，返回是否全部通过，并自动触发 Input 的错误状态"""
         is_valid = True
-        for field_id, cfg in self._fields.items():
+        for _field_id, cfg in self._fields.items():
             widget = cfg["widget"]
             value = widget.get_text() if hasattr(widget, "get_text") else ""
 

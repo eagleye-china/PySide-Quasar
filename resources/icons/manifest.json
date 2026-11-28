@@ -1,0 +1,36 @@
+{
+  "generated_by": "scripts/gen_sealed_icon.py",
+  "source": "pyside-quasar-sealed.svg",
+  "source_sha256": "24dfd4a87927bfa601edf52cb02cfe869afb729b33833b570ee5b7d2f6217bdc",
+  "version_imprint": "1.0.0",
+  "sizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256,
+    512
+  ],
+  "ico_sizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "png_sha256": {
+    "16": "74f7118ad6a0675c8371c078623cdd61bd7d954ca71ff982a021bef7ce4fb65b",
+    "24": "fb5e8fe7ef5e8b4a85960f8292f1f8de6888fdd33c4cda11e3fa0e34bb8c03e9",
+    "32": "3cc85cd7703e7a814bc1788134826d7a50a3c00d2deeb0de58469d7a962b76a1",
+    "48": "2ed1ec80ce46a5870ffe3b971082cb888cd48cc65b18fd458dcf7e4eb908ad61",
+    "64": "ece984129fa1e788618ef4379889b63c1f563e02f4c76044d9ad8889ffbc0975",
+    "128": "8b4e3af7355b5fd66c1b2fde5bf94eab529beea6b73060f469ddcd91b35718e0",
+    "256": "de9fbb3c7dbf61d42c27fcb3099a94cd3ba579aeb4d10243b188d9c58e7a8c46",
+    "512": "39b616c097ac22c69dc8485576b2279e5d3959b580a661a17e36c049e96c764e"
+  },
+  "ico_sha256": "aeb6ae1c0af2470b3b6cd035606af01ef339f89ac0c01a79e4ddbbc7069642ea"
+}

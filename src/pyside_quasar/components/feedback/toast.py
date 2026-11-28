@@ -1,18 +1,30 @@
 # quasar/components/toast.py
 from enum import Enum
-from typing import Optional, Union
 
 from PySide6.QtCore import (
-    Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QRectF,
-    QSize, QPointF
+    QEasingCurve,
+    QPoint,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
 )
 from PySide6.QtGui import (
-    QPainter, QColor, QPainterPath, QFont, QPen, QGuiApplication,
-    QIcon, QPixmap, QFontMetrics
+    QColor,
+    QFont,
+    QFontMetrics,
+    QGuiApplication,
+    QIcon,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
 )
 
 from ...core.base import QBaseWidget
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.contrast import get_contrast_color
 from ...core.theme.palette import Color
 
@@ -50,21 +62,21 @@ class Toast(QBaseWidget):
     def __init__(
             self,
             message: str = "",
-            toast_type: Union[str, ToastType] = ToastType.INFO,
+            toast_type: str | ToastType = ToastType.INFO,
             caption: str = "",
-            icon: Optional[Union[str, QIcon]] = None,
-            avatar: Optional[str] = None,
+            icon: str | QIcon | None = None,
+            avatar: str | None = None,
             spinner: bool = False,
             spinner_color: str = Color.PRIMARY,
             multi_line: bool = False,
             html: bool = False,
             position: ToastPosition = ToastPosition.BOTTOM,
             timeout: int = 2000,
-            group: Union[bool, str, int] = True,
+            group: bool | str | int = True,
             progress: bool = False,
-            actions: Optional[list] = None,
-            color: Optional[str] = None,
-            text_color: Optional[str] = None,
+            actions: list | None = None,
+            color: str | None = None,
+            text_color: str | None = None,
             parent=None,
     ):
         super().__init__(parent)
@@ -203,7 +215,7 @@ class Toast(QBaseWidget):
         self._progress_value = max(0.0, min(1.0, value))
         self.update()
 
-    def set_type(self, toast_type: Union[str, ToastType]):
+    def set_type(self, toast_type: str | ToastType):
         self._toast_type = toast_type if isinstance(toast_type, ToastType) else ToastType(toast_type)
         self._update_theme_colors()
         self.update()
@@ -213,7 +225,7 @@ class Toast(QBaseWidget):
             del _TOAST_REGISTRY[self._group_key]
         self.close()
 
-    def _compute_group_key(self, group: Union[bool, str, int]) -> Union[str, int, None]:
+    def _compute_group_key(self, group: bool | str | int) -> str | int | None:
         if group is False:
             return None
         if group is True:
@@ -308,7 +320,7 @@ class Toast(QBaseWidget):
         self.update()
 
     @staticmethod
-    def _coerce_icon(icon: Optional[Union[str, QIcon]]) -> Optional[QIcon]:
+    def _coerce_icon(icon: str | QIcon | None) -> QIcon | None:
         if isinstance(icon, str):
             return QIcon(icon)
         return icon
@@ -498,7 +510,7 @@ class Toast(QBaseWidget):
         painter.setBrush(QColor(Color.NEGATIVE))
         painter.drawEllipse(QRectF(x, y, badge_w, badge_h))
 
-        painter.setPen(QColor("#ffffff"))
+        painter.setPen(QColor(Color.WHITE))
         font = QFont("Arial", 9, QFont.Weight.Bold)
         painter.setFont(font)
         painter.drawText(

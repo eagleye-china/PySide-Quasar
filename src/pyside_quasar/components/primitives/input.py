@@ -16,8 +16,10 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPalette
+from PySide6.QtGui import QColor, QPainter, QPaintEvent
 from PySide6.QtWidgets import QLineEdit, QSizePolicy, QWidget
+
+from ...core.theme.palette import Color
 
 __all__ = ["Input", "Switch"]
 
@@ -49,12 +51,12 @@ class Switch(QWidget):
 
     toggled = Signal(bool)
 
-    # ---- 颜色常量（Quasar primary / grey 近似值）----
-    _TRACK_ON = QColor("#1976D2")
-    _TRACK_OFF = QColor("#BDBDBD")
-    _TRACK_DISABLED = QColor("#E0E0E0")
-    _KNOB = QColor("#FFFFFF")
-    _KNOB_DISABLED = QColor("#FAFAFA")
+    # ---- 颜色常量（全部走品牌色单一源 Color / 语义 token，禁止硬编码）----
+    _TRACK_ON = QColor(Color.PRIMARY)
+    _TRACK_OFF = QColor(Color.GREY).lighter(115)
+    _TRACK_DISABLED = QColor(Color.GREY).lighter(160)
+    _KNOB = QColor(Color.WHITE)
+    _KNOB_DISABLED = QColor(Color.WHITE).darker(103)
 
     _TRACK_W = 36
     _TRACK_H = 14

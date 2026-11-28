@@ -5,10 +5,14 @@ Button v2.0 单元测试
 """
 import pytest
 from PySide6.QtWidgets import QApplication
+
 from pyside_quasar.components.primitives.button import (
-    Button, ButtonVariant, ButtonShape, ButtonSize, _parse_size
+    Button,
+    ButtonShape,
+    ButtonSize,
+    ButtonVariant,
+    _parse_size,
 )
-from pyside_quasar.core.theme import Color
 
 app = QApplication.instance() or QApplication([])
 

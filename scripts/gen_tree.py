@@ -4,13 +4,22 @@ import fnmatch
 import shutil
 import sys
 from pathlib import Path
-from typing import Set, List, Tuple
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton, QTextEdit, QCheckBox, QLabel, QFileDialog,
-    QRadioButton, QButtonGroup, QMessageBox
+    QApplication,
+    QButtonGroup,
+    QCheckBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
 )
 
 
@@ -80,10 +89,10 @@ class InitExporter:
         self.project_root = project_root
         self.src_root = self.project_root / "src" / "pyside_quasar"
         self.ignore_dirs = {"__pycache__", ".git", "venv", ".venv", "build", "dist"}
-        self.skip_packages: Set[str] = set()
+        self.skip_packages: set[str] = set()
 
     @staticmethod
-    def scan_package(pkg_dir: Path) -> Tuple[List[str], List[str]]:
+    def scan_package(pkg_dir: Path) -> tuple[list[str], list[str]]:
         """扫描单个子包目录，返回 (import_lines, all_list)，自动去重并合并导入"""
         import_map = {}  # {mod_name: [names]}
         all_list = []
@@ -99,7 +108,7 @@ class InitExporter:
 
             mod_name = f.stem
             try:
-                with open(f, "r", encoding="utf-8") as fp:
+                with open(f, encoding="utf-8") as fp:
                     source = fp.read()
                     tree = ast.parse(source, filename=str(f))
             except Exception:  # noqa
@@ -163,7 +172,7 @@ class InitExporter:
 
         return import_lines, all_list
 
-    def scan_all_packages(self) -> List[Tuple[Path, List[str], List[str]]]:
+    def scan_all_packages(self) -> list[tuple[Path, list[str], list[str]]]:
         """只遍历 src/pyside_quasar 的**直接子目录**，递归扫描子包"""
         result = []
         if not self.src_root.exists():
@@ -221,7 +230,7 @@ class InitExporter:
 
                 # ✅ 优化：如果内容无变化，直接跳过不生成备份
                 try:
-                    with open(init_file, "r", encoding="utf-8") as fp:
+                    with open(init_file, encoding="utf-8") as fp:
                         old_content = fp.read()
                     if old_content == content:
                         log.append(f"[SKIP] {init_file.relative_to(self.project_root)}: 内容无变化")

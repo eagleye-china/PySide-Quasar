@@ -38,18 +38,23 @@ AvatarGroup 重叠 + 最大数量 + +N overflow；主题联动；高 DPI 自适�
 import os
 import re
 from enum import Enum
-from typing import Union, Optional, Any, Type
 
-from PySide6.QtCore import Qt, QRectF, QPointF, QSize, QEvent
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import (
-    QPixmap, QPainter, QPainterPath, QColor, QFont, QIcon, QPen,
+    QColor,
+    QFont,
+    QIcon,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
 )
 from typing_extensions import override
 
 # ★ 引入 L0 核心基建
 from ...core.base import QBaseWidget
 from ...core.theme.contrast import get_contrast_color
-from ...core.theme.manager import theme_manager, ThemeMode
+from ...core.theme.manager import ThemeMode, theme_manager
 
 
 # ───────────────────────────── 枚举 & 工具 ─────────────────────────────
@@ -77,7 +82,7 @@ _SIZE_NAME_MAP = {
 }
 
 
-def _parse_size(size: Union[int, AvatarSize, str, None]) -> int:
+def _parse_size(size: int | AvatarSize | str | None) -> int:
     if isinstance(size, AvatarSize):
         return size.value
     if isinstance(size, int):
@@ -96,7 +101,7 @@ def _parse_size(size: Union[int, AvatarSize, str, None]) -> int:
     return AvatarSize.MD.value
 
 
-def _parse_shape(shape: Union[AvatarShape, str]) -> Type[AvatarShape[Any]] | AvatarShape:
+def _parse_shape(shape: AvatarShape | str) -> AvatarShape:
     if isinstance(shape, AvatarShape):
         return shape
     if isinstance(shape, str):
@@ -118,18 +123,18 @@ class Avatar(QBaseWidget):
 
     def __init__(
             self,
-            image: Union[str, QPixmap] = "",
+            image: str | QPixmap = "",
             text: str = "",
-            icon: Union[str, QIcon, None] = None,
-            color: Union[str, None] = None,
-            text_color: Union[str, None] = None,
-            size: Union[int, AvatarSize, str] = AvatarSize.MD,
-            font_size: Union[int, None] = None,
-            shape: Union[AvatarShape, str] = AvatarShape.ROUND,
+            icon: str | QIcon | None = None,
+            color: str | None = None,
+            text_color: str | None = None,
+            size: int | AvatarSize | str = AvatarSize.MD,
+            font_size: int | None = None,
+            shape: AvatarShape | str = AvatarShape.ROUND,
             border_width: int = 0,
-            border_color: Union[str, None] = None,
-            status_color: Union[str, None] = None,
-            status_border_color: Union[str, None] = None,
+            border_color: str | None = None,
+            status_color: str | None = None,
+            status_border_color: str | None = None,
             parent=None,
     ):
         super().__init__(parent)
@@ -163,12 +168,12 @@ class Avatar(QBaseWidget):
         self._text = text or ""
 
         # 图标
-        self._icon: Optional[QIcon] = None
+        self._icon: QIcon | None = None
         self._init_icon(icon)
 
         total_size = self._size + self._border_width * 2
         self.setFixedSize(total_size, total_size)
-        self._target_pixmap: Optional[QPixmap] = None
+        self._target_pixmap: QPixmap | None = None
         self._process_image()
 
         accessible = (self._text.strip() if isinstance(self._text, str) else "") or "Avatar"
@@ -177,7 +182,7 @@ class Avatar(QBaseWidget):
             self.setAccessibleDescription("Decorative icon avatar")
 
         # ✅ BUG-3：防御性 disconnect，避免与 QBaseWidget 内部连接重复触发
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -185,7 +190,7 @@ class Avatar(QBaseWidget):
         theme_manager.themeChanged.connect(self._on_theme_changed)
 
     # ────────────────────────── 内部工具 ──────────────────────────
-    def _init_icon(self, icon: Union[str, QIcon, None]):
+    def _init_icon(self, icon: str | QIcon | None):
         self._icon = None
         if isinstance(icon, str):
             if icon.startswith("img:"):
@@ -217,7 +222,7 @@ class Avatar(QBaseWidget):
     def _on_theme_changed(self, mode: ThemeMode):
         self._update_theme_colors()
         self._process_image()
-        try:
+        try:  # noqa: SIM105
             super()._on_theme_changed(mode)
         except AttributeError:
             pass
@@ -249,7 +254,7 @@ class Avatar(QBaseWidget):
         return self._text
 
     # ────────────────────────── Public API ──────────────────────────
-    def set_border(self, width: int, color: Union[str, None] = None):
+    def set_border(self, width: int, color: str | None = None):
         self._border_width = max(0, width)
         self._custom_border_color = color
         self._update_theme_colors()
@@ -260,14 +265,14 @@ class Avatar(QBaseWidget):
         self._process_image()
         self.update()
 
-    def set_shape(self, shape: Union[AvatarShape, str]):
+    def set_shape(self, shape: AvatarShape | str):
         shape_val = _parse_shape(shape)
         if self._shape != shape_val:
             self._shape = shape_val
             self._process_image()
             self.update()
 
-    def set_size(self, size: Union[int, AvatarSize, str]):
+    def set_size(self, size: int | AvatarSize | str):
         """✅ BUG-4：公共尺寸设置入口；AvatarGroup 不再触碰私有成员"""
         self._size = _parse_size(size)
         self.setFixedSize(
@@ -285,7 +290,7 @@ class Avatar(QBaseWidget):
         self._process_image()
         self.update()
 
-    def set_image(self, image: Union[str, QPixmap]):
+    def set_image(self, image: str | QPixmap):
         if isinstance(image, str):
             self._image = QPixmap(image) if image else QPixmap()
         elif isinstance(image, QPixmap):
@@ -295,12 +300,12 @@ class Avatar(QBaseWidget):
         self._process_image()
         self.update()
 
-    def set_icon(self, icon: Union[str, QIcon, None]):
+    def set_icon(self, icon: str | QIcon | None):
         self._init_icon(icon)
         self._process_image()
         self.update()
 
-    def set_background_color(self, color: Union[str, None]):
+    def set_background_color(self, color: str | None):
         self._custom_bg = color
         self._update_theme_colors()
         self._process_image()
@@ -443,9 +448,9 @@ class AvatarGroup(QBaseWidget):
     def __init__(
             self,
             max_count: int = 10,
-            overlap: Union[int, float] = 0.25,
-            size: Union[int, AvatarSize, str, None] = None,
-            shape: Union[AvatarShape, str, None] = None,
+            overlap: int | float = 0.25,
+            size: int | AvatarSize | str | None = None,
+            shape: AvatarShape | str | None = None,
             parent=None,
     ):
         super().__init__(parent)
@@ -455,10 +460,10 @@ class AvatarGroup(QBaseWidget):
         self._overlap = overlap
         self._default_size = size
         self._default_shape = _parse_shape(shape) if shape is not None else None
-        self._overflow_avatar: Optional[Avatar] = None
+        self._overflow_avatar: Avatar | None = None
 
         # ✅ BUG-3：防御性 disconnect，避免重复连接
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -473,7 +478,7 @@ class AvatarGroup(QBaseWidget):
     @override
     def _on_theme_changed(self, mode: ThemeMode):
         # 子 Avatar 各自响应主题信号；Group 仅需基础处理
-        try:
+        try:  # noqa: SIM105
             super()._on_theme_changed(mode)
         except AttributeError:
             pass
@@ -483,7 +488,7 @@ class AvatarGroup(QBaseWidget):
         self._cleanup()
 
     def _cleanup(self):
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
         except (RuntimeError, TypeError):
             pass
@@ -562,7 +567,7 @@ class AvatarGroup(QBaseWidget):
         self._update_layout()
         self.update()
 
-    def set_overlap(self, overlap: Union[int, float]):
+    def set_overlap(self, overlap: int | float):
         self._overlap = overlap
         self._update_layout()
 
@@ -607,7 +612,7 @@ class AvatarGroup(QBaseWidget):
             first = visible[0] if visible else self._avatars[0]
             overflow = Avatar(
                 text=f"+{hidden_count}",
-                color="#607D8B",
+                color=theme_manager.get_color("text_secondary"),
                 size=first.size,
                 shape=first.shape,
             )

@@ -1,19 +1,21 @@
 # quasar/components/tabs.py
 from enum import Enum
-from typing import Optional, Union, List
 
 from PySide6.QtCore import (
-    Qt, QPropertyAnimation, QEasingCurve, Property,
-    QRectF, QPointF, QSize, Signal
+    Property,
+    QEasingCurve,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
 )
-from PySide6.QtGui import (
-    QPainter, QColor, QFont, QIcon, QFontMetrics, QPen
-)
-from PySide6.QtWidgets import (
-    QHBoxLayout, QVBoxLayout, QSizePolicy
-)
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen
+from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout
+
 from ...core.base import QBaseWidget
-from ...core.theme import theme_manager, Color
+from ...core.theme import Color, theme_manager
 
 
 class TabsAlign(Enum):
@@ -42,9 +44,9 @@ class TabItem(QBaseWidget):
             self,
             name: str,
             label: str = "",
-            icon: Optional[Union[str, QIcon]] = None,
-            alert: Union[bool, str] = False,
-            alert_icon: Optional[Union[str, QIcon]] = None,
+            icon: str | QIcon | None = None,
+            alert: bool | str = False,
+            alert_icon: str | QIcon | None = None,
             color: str = Color.PRIMARY,
             dense: bool = False,
             inline_label: bool = False,
@@ -229,7 +231,7 @@ class TabItem(QBaseWidget):
             r = QRectF(x, y, w, 14)
             painter.drawRoundedRect(r, 7, 7)
 
-            painter.setPen(QColor("#ffffff"))
+            painter.setPen(QColor(Color.WHITE))
             painter.setFont(alert_font)
             painter.drawText(r, Qt.AlignmentFlag.AlignCenter, self._alert)
         else:
@@ -243,17 +245,17 @@ class Tabs(QBaseWidget):
     """
     企业级 Tabs 容器 (对标 Quasar Tabs)
     """
-    tabChanged = Signal(str)
+    tabChanged = Signal(str)  # noqa: N815
 
     def __init__(
             self,
-            tabs: Optional[List[TabItem]] = None,
+            tabs: list[TabItem] | None = None,
             color: str = Color.PRIMARY,
             vertical: bool = False,
             dense: bool = False,
             stretch: bool = False,
             align: TabsAlign = TabsAlign.LEFT,
-            indicator_color: Optional[str] = None,
+            indicator_color: str | None = None,
             indicator_position: TabsIndicatorPosition = TabsIndicatorPosition.BOTTOM,
             narrow_indicator: bool = False,
             no_caps: bool = False,
@@ -283,8 +285,8 @@ class Tabs(QBaseWidget):
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(0)
 
-        self._tabs: List[TabItem] = []
-        self._active_name: Optional[str] = None
+        self._tabs: list[TabItem] = []
+        self._active_name: str | None = None
 
         # 指示器动画
         self._indicator_rect = QRectF(0, 0, 0, 0)

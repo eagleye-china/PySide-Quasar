@@ -6,9 +6,16 @@
 from __future__ import annotations
 
 from PySide6.QtCore import (
-    Property, QEasingCurve, QPointF, QPropertyAnimation, QRectF, QSize, Qt, Signal
+    Property,
+    QEasingCurve,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
 )
-from PySide6.QtGui import QColor, QPainter, QPen, QFocusEvent
+from PySide6.QtGui import QColor, QFocusEvent, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 # ✅ 接入框架基类与主题引擎

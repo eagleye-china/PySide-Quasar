@@ -1,7 +1,7 @@
 # src/pyside_quasar/core/validation/rule.py
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 
 @dataclass

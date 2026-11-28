@@ -1,0 +1,38 @@
+site_name: pyside-quasar
+site_description: Quasar 全生态的 PySide6 / QtWidgets 实现 —— 纯 QPainter · Zero QSS · 高 DPI
+site_url: https://eagleye-china.github.io/pyside-quasar/
+repo_url: https://github.com/eagleye-china/pyside-quasar
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: slate
+      primary: blue
+      toggle:
+        icon: material/brightness-4
+        name: 切换到亮色
+
+nav:
+  - 首页: index.md
+  - 快速开始: quickstart.md
+  - 主题系统: theming.md
+  - 架构: architecture.md
+  - Quasar 全生态对标台账: CATALOG.md
+  - 全生态补齐实证报告: REPORT_FULL_ECOSYSTEM_2026-11-28.md
+  - 组件:
+      - Button: components/button.md
+  - 附录:
+      - 命名与品牌: pyside-quasar-name.md
+      - 图标设计: pyside_quasar_icon.md
+      - 任务说明书（史料）: NEXT1.md
+      - 协作心法（史料）: NEXT2.md
+      - GitHub SSH 指南: GITHUB_SSH_GUIDE.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - fenced_code
+
+strict: true

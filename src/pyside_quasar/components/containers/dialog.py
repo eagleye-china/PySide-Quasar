@@ -14,20 +14,22 @@ v2.7 修复清单
             Qt 底层会在 QObject 销毁时自动断开连接，无需手动处理，避免野指针警告。
 """
 from enum import Enum
-from typing import Optional
 
-from PySide6.QtCore import (
-    Qt, QRectF, QPoint, QVariantAnimation, QRect
-)
-from PySide6.QtGui import (
-    QPainter, QColor, QPainterPath, QKeyEvent, QShowEvent, QCloseEvent
-)
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QVariantAnimation
+from PySide6.QtGui import QCloseEvent, QColor, QKeyEvent, QPainter, QPainterPath, QShowEvent
 from PySide6.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QWidget, QApplication, QDialog, QGraphicsDropShadowEffect
+    QApplication,
+    QDialog,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
+
 from ...core.base import QuasarWidgetMixin
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.palette import Color
 
 
@@ -85,7 +87,7 @@ class Dialog(QDialog, QuasarWidgetMixin):
             square: bool = False,
             min_width: int = 400,
             max_width: int = 600,
-            bg_color: Optional[str] = None,
+            bg_color: str | None = None,
             radius: int = 8,
             transition_duration: int = 250,
     ):
@@ -127,16 +129,16 @@ class Dialog(QDialog, QuasarWidgetMixin):
         self._mask_anim.finished.connect(self._on_mask_anim_finished)
 
         self._previous_focus_widget = None
-        self._shadow: Optional[QGraphicsDropShadowEffect] = None
+        self._shadow: QGraphicsDropShadowEffect | None = None
 
         self._setup_ui(title)
         self._apply_size_and_position()
         self._update_theme_colors()
 
         # ✅ 连接主题信号（安全起见先断开旧的，避免热重载时重复连）
-        try:
+        try:  # noqa: SIM105
             theme_manager.themeChanged.disconnect(self._on_theme_changed)
-        except Exception:  # noqa
+        except (RuntimeError, TypeError):
             pass
         theme_manager.themeChanged.connect(self._on_theme_changed)
 
@@ -250,11 +252,11 @@ class Dialog(QDialog, QuasarWidgetMixin):
         if self._btn_close:
             close_color = theme_manager.get_color("text_secondary")
             self._btn_close.setStyleSheet(f"""
-                QPushButton {{ 
-                    background: transparent; 
-                    color: {close_color}; 
-                    border: none; 
-                    font-weight: bold; 
+                QPushButton {{
+                    background: transparent;
+                    color: {close_color};
+                    border: none;
+                    font-weight: bold;
                     font-size: 14px;
                 }}
                 QPushButton:hover {{ color: {Color.NEGATIVE}; }}
@@ -325,7 +327,7 @@ class Dialog(QDialog, QuasarWidgetMixin):
     def hideEvent(self, event):
         super().hideEvent(event)
         if self._previous_focus_widget and self._previous_focus_widget.isVisible():
-            try:
+            try:  # noqa: SIM105
                 self._previous_focus_widget.setFocus()
             except RuntimeError:
                 pass

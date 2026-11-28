@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QSize
-from PySide6.QtGui import QImage, QPainter, QGuiApplication, QIcon
+from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 # ═══════════════════════════════════════════════════════════════
@@ -87,7 +87,7 @@ def generate_ico(png_paths: list[Path], ico_path: Path) -> bool:
 # ═══════════════════════════════════════════════════════════════
 
 def main():
-    app = QGuiApplication(sys.argv)
+    app = QGuiApplication(sys.argv)  # noqa: F841 - 保持 Qt 实例强引用，防止 GC 回收
 
     if not ASSETS_DIR.exists():
         print(f"❌ 资源目录不存在: {ASSETS_DIR}")

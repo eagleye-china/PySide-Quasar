@@ -1,282 +1,315 @@
 # src/pyside_quasar/__init__.py
-"""
-pyside-quasar
-==============
-The Quasar Framework for PySide6.
+"""pyside-quasar 1.0.0 — Quasar 全生态的 PySide6 / QtWidgets 实现。
 
-Material Design components · Pure QPainter · Zero QSS · Global Theming
+Material Design · 纯 QPainter 自绘 · Zero QSS · 全局主题 · 高 DPI。
 
-Design Philosophy
------------------
-    - L0 Core:      Theme, Router, Validation, State (无 UI 依赖)
-    - L1 Primitive: Button, Input, Checkbox... (纯 QPainter 自绘)
-    - L2 Container: Card, Tabs, Dialog... (组合 L1)
-    - L3 Data:      Table, Select, Tree... (Model/View 架构)
-    - L4 Template:  LoginPage, DashboardPage... (业务骨架)
+分层（详见 parity/catalog_rules.json 与 docs/CATALOG.md）
+--------------------------------------------------------
+- L0 核心：theme / base / router / state / events / i18n / utils / validation
+- L1 基础：primitives（显示 / 输入 / 按钮族）
+- L2 容器：containers（布局 / 导航 / 序列 / 步进）
+- L3 数据：data（表格 / 树 / 选择 / 分页 / 虚拟滚动）
+- L4 反馈：feedback（通知 / 加载 / 弹出）
+- L5 指令：directives（Qt 事件过滤器等价承载）
+- L6 服务：services（QSettings / QScreen / QSysInfo 等真实 Qt 能力）
+- 布局壳：layouts · 业务模板：templates
+
+全生态对标口径
+--------------
+以 Quasar 2.35.5 官方 dist/api 156 条（123 组件 + 13 指令 + 20 插件）为唯一上游
+法源，逐条判定 disposition：适用域内全部建成**真实可实例化、可绘制、走 theme
+token** 的 QtWidgets 类 / QObject 服务；Web/Vue 专属条目如实登记面外，不造空壳。
+逐条台账 = parity/quasar_catalog.json（生成器派生、禁手改），视图 = docs/CATALOG.md。
 
 Quick Start
 -----------
-    >>> from pyside_quasar import Button, Card, theme_manager, Color
-    >>> btn = Button("Click me", color=Color.PRIMARY)
-    >>> theme_manager.toggle()
+    >>> from pyside_quasar import Button, Card, Table, theme_manager
+    >>> btn = Button("Click me")
+    >>> table = Table(rows=[["A", "1"], ["B", "2"]], headers=["Name", "Value"])
 
-Homepage: https://github.com/your-org/pyside-quasar
-Docs:     https://your-org.github.io/pyside-quasar
+Homepage: https://github.com/eagleye-china/pyside-quasar
 License:  MIT
 """
-
 from __future__ import annotations
 
-import warnings
-from importlib.metadata import version, PackageNotFoundError
-from typing import Any, Dict, Tuple
+from importlib.metadata import PackageNotFoundError, version
 
-from .components.primitives import AvatarGroup, CheckboxSize, ChatMessage
+# ── L2 容器 / 导航 / 序列 ──
+from .components.containers import (
+    Bar,
+    Card,
+    CardActions,
+    CardMedia,
+    CardSection,
+    Carousel,
+    CarouselControl,
+    CarouselSlide,
+    Dialog,
+    DialogPosition,
+    Drawer,
+    ExpansionItem,
+    Footer,
+    Header,
+    Item,
+    ItemLabel,
+    ItemSection,
+    Layout,
+    List,
+    Menu,
+    Page,
+    PageContainer,
+    PageScroller,
+    PageSticky,
+    PopupEdit,
+    PopupProxy,
+    ScrollArea,
+    SlideItem,
+    SlideTransition,
+    Splitter,
+    Step,
+    Stepper,
+    StepperNavigation,
+    TabItem,
+    TabPanel,
+    TabPanels,
+    Tabs,
+    TabsAlign,
+    TabsIndicatorPosition,
+    Timeline,
+    TimelineEntry,
+    Toolbar,
+    ToolbarTitle,
+)
 
-# ═══════════════════════════════════════════════════════════════
-# 📌 元信息 (Metadata)
-# ═══════════════════════════════════════════════════════════════
+# ── L3 数据 ──
+from .components.data import (
+    InfiniteScroll,
+    MarkupTable,
+    Pagination,
+    Select,
+    Table,
+    TableDelegate,
+    TableModel,
+    Tree,
+    VirtualScroll,
+)
 
+# ── L4 反馈 ──
+from .components.feedback import (
+    AjaxBar,
+    BottomSheet,
+    InnerLoading,
+    Notification,
+    NotificationRegistry,
+    NotifyPosition,
+    NotifyType,
+    Toast,
+    ToastPosition,
+    ToastType,
+    Tooltip,
+    TooltipPosition,
+    TooltipTransition,
+)
+
+# ── L1 基础组件 ──
+from .components.primitives import (
+    Avatar,
+    AvatarGroup,
+    AvatarShape,
+    AvatarSize,
+    Badge,
+    BadgeAlign,
+    Banner,
+    Breadcrumbs,
+    BreadcrumbsEl,
+    BtnDropdown,
+    BtnGroup,
+    BtnToggle,
+    Button,
+    ButtonPaintState,
+    ButtonShape,
+    ButtonSize,
+    ButtonVariant,
+    ChatMessage,
+    Checkbox,
+    CheckboxSize,
+    CheckboxState,
+    Chip,
+    CircleProgress,
+    ColorPicker,
+    DatePicker,
+    Editor,
+    Fab,
+    FabAction,
+    Field,
+    FileInput,
+    Form,
+    Icon,
+    Image,
+    Input,
+    Knob,
+    LineProgress,
+    OptionGroup,
+    Radio,
+    RadioSize,
+    Range,
+    Rating,
+    Separator,
+    Skeleton,
+    Slider,
+    Space,
+    Spinner,
+    SpinnerType,
+    Switch,
+    TimePicker,
+    Toggle,
+    Uploader,
+    UploaderAddTrigger,
+    Video,
+)
+
+# ── L0 核心基建 ──
+from .core.base import (
+    PaintSpec,
+    QBaseWidget,
+    QuasarPainted,
+    QuasarWidgetMixin,
+    token_color,
+)
+from .core.events import EventBus, event_bus
+from .core.i18n import Translator, translator
+from .core.router import RouteGuard, Router, RouteTransition, TransitionType
+from .core.state import AppSlice, Store, UserSlice, app_store
+from .core.theme import Color, ThemeManager, ThemeMode, Token, theme_manager
+from .core.utils import (
+    centered,
+    get_dpr,
+    inset,
+    make_animation,
+    pill_path,
+    rounded_path,
+    with_alpha,
+)
+from .core.validation import FormValidator, ValidationRule, Validator
+
+# ── L5 指令（Qt 事件过滤器等价承载）──
+from .directives import (
+    ClosePopupDirective,
+    DropZoneDirective,
+    IntersectionDirective,
+    MorphDirective,
+    MutationDirective,
+    ResizeDirective,
+    RippleDirective,
+    ScrollDirective,
+    ScrollFireDirective,
+    TouchHoldDirective,
+    TouchPanDirective,
+    TouchRepeatDirective,
+    TouchSwipeDirective,
+)
+
+# ── 布局壳 / 业务模板 ──
+from .layouts import AuthCard, AuthLayout, BlankLayout, MainLayout, QuasarLayout
+
+# ── L6 插件 / 服务 ──
+from .services import (
+    AppFullscreenService,
+    AppNetworkService,
+    AppVisibilityService,
+    BrandService,
+    DialogService,
+    I18nService,
+    IconService,
+    LoadingService,
+    LocalStorageService,
+    NotifyService,
+    PlatformService,
+    ScreenService,
+    WebStorageService,
+)
+from .templates import DashboardPage, LoginPage, QuasarPage, SettingsPage
+
+# 元信息：pyproject 为唯一版本源，开发模式兜底与现行版本一致。
 try:
     __version__: str = version("pyside-quasar")
 except PackageNotFoundError:
-    # 开发模式兜底（未 pip install -e . 时）
-    __version__ = "0.1.0-dev"
+    __version__ = "1.0.0"
 
-# 语义化版本元组，便于版本比较：
-# if pyside_quasar.__version_info__ >= (1, 0, 0): ...
 try:
-    __version_info__: Tuple[int, ...] = tuple(
+    __version_info__: tuple[int, ...] = tuple(
         int(x) for x in __version__.split("-")[0].split(".") if x.isdigit()
     )
 except (ValueError, IndexError):
     __version_info__ = (0, 0, 0)
 
-__author__ = "pyside-quasar Team"
+__author__ = "eagleye-china"
 __license__ = "MIT"
-__copyright__ = "Copyright (c) 2025 pyside-quasar Team"
-__url__ = "https://github.com/your-org/pyside-quasar"
-
-# ═══════════════════════════════════════════════════════════════
-# 📦 L0 核心基建（强制导入 - 框架根基）
-# ═══════════════════════════════════════════════════════════════
-
-from .core.theme import theme_manager, ThemeMode
-from .core.theme.palette import Color
-from .core.base import QBaseWidget, QuasarWidgetMixin
-from .core.router import Router
-from .core.validation import FormValidator, ValidationRule
-
-# ═══════════════════════════════════════════════════════════════
-# 🧱 L1 基础组件（当前已实现）
-# ═══════════════════════════════════════════════════════════════
-
-from .components.primitives import (
-    # --- Button ---
-    Button, ButtonVariant, ButtonSize, ButtonShape,
-    # --- 表单录入 ---
-    Input, Checkbox, Switch,
-    # --- 展示 ---
-    Avatar, AvatarShape, AvatarSize, AvatarShape,  # noqa: F811 - 兼容旧导入
-    Badge, BadgeAlign,
-    # --- 进度指示 ---
-    LineProgress, CircleProgress,
-)
-
-# ═══════════════════════════════════════════════════════════════
-# 🗂️ L2 容器组件（当前已实现）
-# ═══════════════════════════════════════════════════════════════
-
-from .components.containers import (
-    # --- Card 系列 ---
-    Card, CardSection, CardActions, CardMedia,
-    # --- Tabs 系列 ---
-    Tabs, TabItem, TabsAlign, TabsIndicatorPosition,
-    # --- Dialog ---
-    Dialog,
-)
-
-# ═══════════════════════════════════════════════════════════════
-# 💬 反馈组件（当前已实现）
-# ═══════════════════════════════════════════════════════════════
-
-from .components.feedback import (
-    Toast, ToastType, ToastPosition,
-    Tooltip, TooltipPosition, TooltipTransition,
-)
-
-# ═══════════════════════════════════════════════════════════════
-# 🚀 未来组件（懒加载 + 友好提示）
-# ═══════════════════════════════════════════════════════════════
-
-# 已规划但尚未实现的组件映射表
-# 格式：{ 组件名: (子模块相对路径, 类名, 计划版本) }
-_LAZY_COMPONENTS: Dict[str, Tuple[str, str, str]] = {
-    # ---------- L1 规划中 ----------
-    "Radio": ("components.primitives.radio", "Radio", "v0.2.0"),
-    "Slider": ("components.primitives.slider", "Slider", "v0.2.0"),
-    "Chip": ("components.primitives.chip", "Chip", "v0.2.0"),
-
-    # ---------- L2 规划中 ----------
-    "Drawer": ("components.containers.drawer", "Drawer", "v0.3.0"),
-    "Collapse": ("components.containers.collapse", "Collapse", "v0.3.0"),
-
-    # ---------- L3 规划中 ----------
-    "Table": ("components.data.table", "Table", "v0.4.0"),
-    "TableColumn": ("components.data.table", "TableColumn", "v0.4.0"),
-    "Select": ("components.data.select", "Select", "v0.4.0"),
-    "ListView": ("components.data.list_view", "ListView", "v0.4.0"),
-    "TreeView": ("components.data.tree_view", "TreeView", "v0.4.0"),
-
-    # ---------- 反馈规划中 ----------
-    "Notification": ("components.feedback.notification", "Notification", "v0.5.0"),
-
-    # ---------- 布局与模板规划中 ----------
-    "MainLayout": ("layouts.main_layout", "MainLayout", "v0.6.0"),
-    "AuthLayout": ("layouts.auth_layout", "AuthLayout", "v0.6.0"),
-    "BlankLayout": ("layouts.blank_layout", "BlankLayout", "v0.6.0"),
-    "LoginPage": ("templates.login_page", "LoginPage", "v0.6.0"),
-    "DashboardPage": ("templates.dashboard_page", "DashboardPage", "v0.6.0"),
-    "SettingsPage": ("templates.settings_page", "SettingsPage", "v0.6.0"),
-
-    # ---------- Core 规划中 ----------
-    "app_store": ("core.state", "app_store", "v0.3.0"),
-    "translator": ("core.i18n", "translator", "v0.5.0"),
-    "t": ("core.i18n", "t", "v0.5.0"),
-    "Token": ("core.theme.tokens", "Token", "v0.2.0"),
-}
-
-
-def __getattr__(name: str) -> Any:
-    """
-    PEP 562: 模块级懒加载（Lazy Import）。
-
-    只有当用户显式访问 `pyside_quasar.Table` 时，才会尝试导入对应子模块。
-    这样即使组件未实现，也不会影响 `import pyside_quasar` 本身。
-    """
-    # 1. 检查是否在"未来组件"名单中
-    if name in _LAZY_COMPONENTS:
-        module_path, class_name, planned_version = _LAZY_COMPONENTS[name]
-        try:
-            import importlib
-            module = importlib.import_module(f".{module_path}", __name__)
-            attr = getattr(module, class_name)
-            # 缓存到模块字典，后续访问零开销
-            globals()[name] = attr
-            return attr
-        except (ImportError, AttributeError):
-            raise AttributeError(
-                f"\n"
-                f"╔══════════════════════════════════════════════════════════╗\n"
-                f"║  '{name}' is not yet available in pyside-quasar          \n"
-                f"║  Current version: {__version__:<40}\n"
-                f"║  Planned in:      {planned_version:<40}\n"
-                f"║  Status:          🚧 In Development                       \n"
-                f"║  Track progress:  {__url__}/releases                     \n"
-                f"╚══════════════════════════════════════════════════════════╝\n"
-            ) from None
-
-    # 2. 未知属性，抛出标准错误
-    raise AttributeError(
-        f"module {__name__!r} has no attribute {name!r}. "
-        f"Did you mean one of: {', '.join(sorted(__all__)[:5])}...?"
-    )
-
-
-def __dir__() -> list[str]:
-    """让 IDE 和 `dir(pyside_quasar)` 能看到所有规划中的组件，方便自动补全。"""
-    return sorted(list(__all__) + list(globals().keys()))
-
-
-# ═══════════════════════════════════════════════════════════════
-# 📋 完整愿景清单（IDE 自动补全 & 文档生成用）
-# ═══════════════════════════════════════════════════════════════
+__copyright__ = "Copyright (c) 2026 pyside-quasar"
+__url__ = "https://github.com/eagleye-china/pyside-quasar"
 
 __all__ = [
-    # ============ 元信息 ============
-    "__version__", "__version_info__",
-    "__author__", "__license__", "__url__",
-
-    # ============ L0 核心基建（已实现）============
-    "theme_manager", "ThemeMode", "Color",
-    "QBaseWidget", "QuasarWidgetMixin",
-    "Router", "FormValidator", "ValidationRule",
-
-    # ============ L1 基础组件（已实现）============
-    "Button", "ButtonVariant", "ButtonSize", "ButtonShape",
-    "Input", "Checkbox", "CheckboxSize", "Switch", "ChatMessage",
-    "Avatar", "AvatarGroup", "AvatarShape", "AvatarSize",
-    "Badge", "BadgeAlign",
-    "LineProgress", "CircleProgress",
-
-    # ============ L2 容器组件（已实现）============
-    "Card", "CardSection", "CardActions", "CardMedia",
-    "Tabs", "TabItem", "TabsAlign", "TabsIndicatorPosition",
-    "Dialog",
-
-    # ============ 反馈组件（已实现）============
-    "Toast", "ToastType", "ToastPosition",
-    "Tooltip", "TooltipPosition", "TooltipTransition",
-
-    # ============ 规划中（懒加载）============
-    # L0
-    "app_store", "translator", "t", "Token",
-    # L1
-    "Radio", "Slider", "Chip",
-    # L2
-    "Drawer", "Collapse",
-    # L3
-    "Table", "TableColumn", "Select", "ListView", "TreeView",
-    # Feedback
-    "Notification",
-    # Layouts & Templates
-    "MainLayout", "AuthLayout", "BlankLayout",
-    "LoginPage", "DashboardPage", "SettingsPage",
+    "__version__", "__version_info__", "__author__", "__license__", "__url__",
+    # L0 核心基建
+    "theme_manager", "ThemeManager", "ThemeMode", "Color", "Token",
+    "QBaseWidget", "QuasarWidgetMixin", "QuasarPainted", "PaintSpec", "token_color",
+    "Router", "RouteGuard", "RouteTransition", "TransitionType",
+    "Store", "app_store", "AppSlice", "UserSlice",
+    "EventBus", "event_bus", "Translator", "translator",
+    "FormValidator", "ValidationRule", "Validator",
+    "get_dpr", "with_alpha", "rounded_path", "pill_path", "centered",
+    "inset", "make_animation",
+    # L1 基础组件
+    "Avatar", "AvatarGroup", "AvatarShape", "AvatarSize", "Badge", "BadgeAlign",
+    "Button", "ButtonVariant", "ButtonSize", "ButtonShape", "ButtonPaintState",
+    "Input", "Checkbox", "CheckboxSize", "CheckboxState", "Switch", "Toggle",
+    "Radio", "RadioSize", "ChatMessage", "LineProgress", "CircleProgress",
+    "Banner", "Breadcrumbs", "BreadcrumbsEl", "Icon", "Separator", "Space",
+    "Skeleton", "Spinner", "SpinnerType", "Rating", "Knob", "Chip", "Slider",
+    "Range", "OptionGroup", "Field", "ColorPicker", "DatePicker", "TimePicker",
+    "FileInput", "Editor", "Uploader", "UploaderAddTrigger", "Video", "Image",
+    "Form", "BtnDropdown", "BtnGroup", "BtnToggle", "Fab", "FabAction",
+    # L2 容器 / 导航 / 序列
+    "Card", "CardSection", "CardActions", "CardMedia", "Tabs", "TabItem",
+    "TabsAlign", "TabsIndicatorPosition", "Dialog", "DialogPosition",
+    "Bar", "Toolbar", "ToolbarTitle", "Header", "Footer", "Page",
+    "PageContainer", "PageScroller", "PageSticky", "Drawer", "ExpansionItem",
+    "Splitter", "Menu", "PopupProxy", "PopupEdit", "SlideItem", "SlideTransition",
+    "List", "Item", "ItemSection", "ItemLabel", "ScrollArea", "Layout",
+    "Stepper", "Step", "StepperNavigation", "Timeline", "TimelineEntry",
+    "Carousel", "CarouselControl", "CarouselSlide", "TabPanels", "TabPanel",
+    # L3 数据
+    "Table", "TableModel", "TableDelegate", "MarkupTable", "Tree", "Select",
+    "Pagination", "VirtualScroll", "InfiniteScroll",
+    # L4 反馈
+    "Toast", "ToastType", "ToastPosition", "Tooltip", "TooltipPosition",
+    "TooltipTransition", "Notification", "NotificationRegistry", "NotifyPosition",
+    "NotifyType", "AjaxBar", "InnerLoading", "BottomSheet",
+    # L5 指令
+    "ClosePopupDirective", "DropZoneDirective", "IntersectionDirective",
+    "MorphDirective", "MutationDirective", "ResizeDirective", "RippleDirective",
+    "ScrollDirective", "ScrollFireDirective", "TouchHoldDirective",
+    "TouchPanDirective", "TouchRepeatDirective", "TouchSwipeDirective",
+    # L6 服务
+    "AppFullscreenService", "AppVisibilityService", "AppNetworkService",
+    "BrandService", "WebStorageService", "LocalStorageService", "DialogService",
+    "IconService", "I18nService", "LoadingService", "NotifyService",
+    "PlatformService", "ScreenService",
+    # 布局壳 / 模板
+    "MainLayout", "AuthLayout", "AuthCard", "BlankLayout", "QuasarLayout",
+    "LoginPage", "DashboardPage", "SettingsPage", "QuasarPage",
 ]
 
 
-# ═══════════════════════════════════════════════════════════════
-# 🔧 辅助工具函数
-# ═══════════════════════════════════════════════════════════════
-
-def get_available_components() -> Dict[str, bool]:
-    """
-    返回所有组件当前是否可用的字典。用于程序化检查或自检脚本。
-
-    >>> from pyside_quasar import get_available_components
-    >>> avail = get_available_components()
-    >>> [name for name, ok in avail.items() if ok]
-    ['Button', 'Card', 'Input', ...]
-    """
-    result: Dict[str, bool] = {}
+def get_available_components() -> dict[str, bool]:
+    """返回公开 API 面每个名称是否可解析；全生态要求 100% 为 True。"""
+    result: dict[str, bool] = {}
     for name in __all__:
         if name.startswith("__"):
             continue
         try:
-            getattr(__import__(__name__), name)
+            getattr(__import__(__name__, fromlist=[name]), name)
             result[name] = True
         except AttributeError:
             result[name] = False
     return result
-
-
-# ═══════════════════════════════════════════════════════════════
-# 🛡️ 开发期自检（仅 __debug__ 模式下运行）
-# ═══════════════════════════════════════════════════════════════
-
-if __debug__:
-    # 检查 __all__ 中每个名称要么可导入、要么在 _LAZY_COMPONENTS 中
-    _missing = []
-    for _name in __all__:
-        if _name.startswith("__"):
-            continue
-        if _name not in _LAZY_COMPONENTS and _name not in globals():
-            _missing.append(_name)
-
-    if _missing:
-        warnings.warn(
-            f"pyside_quasar: 以下组件既未导入也未在 _LAZY_COMPONENTS 中注册: "
-            f"{_missing}\n"
-            f"请检查 __init__.py 的导出清单是否与实际模块一致。",
-            stacklevel=2,
-        )

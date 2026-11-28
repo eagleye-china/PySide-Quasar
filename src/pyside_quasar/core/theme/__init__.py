@@ -7,5 +7,6 @@
 
 from .manager import ThemeManager, ThemeMode, theme_manager
 from .palette import Color
+from .tokens import Token
 
-__all__ = ["Color", "ThemeManager", "ThemeMode", "theme_manager"]
+__all__ = ["Color", "ThemeManager", "ThemeMode", "Token", "theme_manager"]

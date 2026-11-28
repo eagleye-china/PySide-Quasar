@@ -1,4 +1,0 @@
-module Nova
-
-singleton Theme 1.0 Theme.qml
-NovaButton 1.0 NovaButton.qml

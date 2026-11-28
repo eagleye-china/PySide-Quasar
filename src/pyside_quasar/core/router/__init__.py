@@ -5,6 +5,8 @@
 # 仅子包自动生成，顶层 pyside_quasar/__init__.py 手动维护
 # ========================================================
 
+from .guard import RouteGuard
 from .router import Router
+from .transition import RouteTransition, TransitionType
 
-__all__ = ["Router"]
+__all__ = ["RouteGuard", "RouteTransition", "Router", "TransitionType"]

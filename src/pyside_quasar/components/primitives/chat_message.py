@@ -9,11 +9,11 @@ from __future__ import annotations
 from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
+
 from ...core.base import QBaseWidget
 from ...core.theme import theme_manager
+from ...core.theme.palette import Color
 
-# from ...core.theme import theme_manager
-# from ...core.base import QBaseWidget
 __all__ = ["ChatMessage"]
 
 
@@ -125,7 +125,7 @@ class ChatMessage(QBaseWidget):
         is_dark = theme_manager.is_dark()
         if self._sent:
             bubble_bg = QColor(theme_manager.get_color("primary"))
-            text_color = QColor("#FFFFFF") if bubble_bg.lightnessF() < 0.5 else QColor("#000000")
+            text_color = QColor(Color.WHITE) if bubble_bg.lightnessF() < 0.5 else QColor(Color.BLACK)
             meta_color = QColor(theme_manager.get_color("text_secondary"))
         else:
             bubble_bg = QColor(theme_manager.get_color("surface"))

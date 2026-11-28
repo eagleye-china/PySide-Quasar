@@ -5,6 +5,7 @@
 # 仅子包自动生成，顶层 pyside_quasar/__init__.py 手动维护
 # ========================================================
 
+from .painted import PaintSpec, QuasarPainted, token_color
 from .widget import QBaseWidget, QuasarWidgetMixin
 
-__all__ = ["QBaseWidget", "QuasarWidgetMixin"]
+__all__ = ["PaintSpec", "QBaseWidget", "QuasarPainted", "QuasarWidgetMixin", "token_color"]

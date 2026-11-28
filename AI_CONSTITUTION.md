@@ -4,7 +4,13 @@
 > 你是 `PySide-Quasar` 框架的首席 AI 架构师。在协助我开发或重构任何组件时，你必须**无条件遵守**以下所有规范。如果你生成的代码违反了任何一条，将被视为严重错误并退回重写。
 
 ## 一、 核心渲染原则（绝对红线）
-1. **Zero QSS**：绝对禁止使用任何 `setStyleSheet`（除了极少数用于背景透明的例外）。所有的 UI 表现必须通过 `paintEvent` 中的 `QPainter` 原生手绘。
+1. **Zero QSS（自绘组件）**：所有自绘组件（继承 `QBaseWidget` 者）的视觉表现必须通过 `paintEvent` 中的 `QPainter` 原生手绘，禁止 `setStyleSheet`。
+   **唯一白名单**（原生控件主题适配，无法用 QPainter 替代，颜色必须全部走 `theme_manager` token）：
+   - `core/theme/manager.py::_apply_global_qss` —— QMainWindow/QDialog 底色、QLabel 文字色、QScrollBar 主题；
+   - `components/containers/card.py` 与 `dialog.py` 的内嵌原生 `QPushButton` / `QLabel` 适配；
+   - `components/primitives/button.py` 屏蔽原生 QPushButton 焦点虚线框（自绘焦点环替代）；
+   - 任意 `setStyleSheet("background: transparent;")` 透明例外。
+   白名单之外的 `setStyleSheet` 由 `scripts/check_constitution.py` 机检定红。
 2. **高 DPI 完美适配**：
    - 仅使用逻辑像素（Logical Pixels）计算尺寸。
    - 画笔宽度必须使用 `QPen.setWidthF(float)`，严禁使用 `setWidth(int)`，防止高 DPI 下线条消失或变细。
@@ -55,3 +61,24 @@ class MyComponent(QBaseWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         # 所有的绘制逻辑写在这里
+```
+
+## 六、全生态对标法源链（2026-11-28 现行追加）
+
+1. **唯一上游清单** = `../pyside-nova/upstream/manifest-2.35.5.json`（Quasar 2.35.5 官方
+   `dist/api` 156 条：123 组件 / 13 指令 / 20 插件）。**唯一手写规则** =
+   `parity/catalog_rules.json`（`status: ratified`）；不复制版本号、不重列 156 条清单。
+2. **生成物禁手改**：`scripts/gen_catalog.py` 从两者派生 `parity/quasar_catalog.json` 与
+   `docs/CATALOG.md`，sha256 签名封印逐条 disposition；`--check` 幂等，漂移即红。
+3. **六种 disposition**：`widget` / `alias` / `family` / `directive` / `service` /
+   `out_of_scope`。适用域 146 条全部有真实可实例化 Qt 类或 QObject 服务；面外 10 条
+   （Web/Vue/浏览器专属）如实登记，**不算覆盖、不造空壳**；`0` ≠ 已覆盖。
+4. **不虚高**：23 个 `QSpinner*` 归纳为一个参数化 `Spinner` + `SpinnerType` 枚举；
+   widget 规格为声明式语义载体，交互深度按 `custom` 分级，不宣称 156 条 1:1 复刻。
+5. **`QPen.setWidth` 澄清**：第一.2 条禁令**仅针对画笔线宽** `QPen.setWidth(int)`；
+   `QRectF.setWidth(qreal)` 是几何宽度，合法。机检按 AST 区分接收者，不误伤。
+6. **门禁**：`gen_catalog.py --check` + `check_catalog.py`（11 项法源链）+
+   `check_constitution.py`（8 道，含 `__all__` 完整性、catalog 正向对齐、零空壳文件）+ pytest。
+7. **版本烙印**：`pinned=2.35.5`、`observed=2.36.0`（只登记、不投影）；升 pin 为 CSA 独立议题。
+8. **口径状态**：15:02「一次性封版 / 后续不再维护 / 空壳不进 API」为**史料口径**，
+   已被 CSA「对标全生态、补齐全部组件」新指令覆盖；版本元数据仍 `1.0.0`，升版归 CSA。

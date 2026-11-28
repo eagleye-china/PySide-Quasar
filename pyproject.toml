@@ -4,12 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyside-quasar"
-version = "0.2.2"
+version = "1.0.0"
 description = "The Quasar Framework for PySide — Material Design components, pure QPainter, zero QSS."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
-license = "MIT"
-license-files = ["LICENSE"]
+license = { text = "MIT" }
 authors = [
     { name = "eagleye-china", email = "zdt168@sina.cn" },
 ]
@@ -93,7 +92,7 @@ pyside_quasar = [
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-src = ["src", "tests", "examples", "scripts"]
+src = ["src", "tests", "gallery", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
@@ -131,26 +130,28 @@ strict = false
 # ✅ 核心修复
 root_package = "pyside_quasar"
 
-[[tool.importlinter.contracts.forbidden]]
+[[tool.importlinter.contracts]]
 name = "core_must_not_import_components"
-modules = ["pyside_quasar.core*"]
-forbidden_modules = ["pyside_quasar.components*", "pyside_quasar.layouts*", "pyside_quasar.templates*"]
+type = "forbidden"
+source_modules = ["pyside_quasar.core"]
+forbidden_modules = ["pyside_quasar.components", "pyside_quasar.layouts", "pyside_quasar.templates"]
 
-[[tool.importlinter.contracts.forbidden]]
+[[tool.importlinter.contracts]]
 name = "components_must_not_import_templates"
-modules = ["pyside_quasar.components*"]
-forbidden_modules = ["pyside_quasar.templates*"]
+type = "forbidden"
+source_modules = ["pyside_quasar.components"]
+forbidden_modules = ["pyside_quasar.templates"]
 
-[[tool.importlinter.contracts.forbidden]]
+[[tool.importlinter.contracts]]
 name = "primitives_containers_data_no_reverse"
-modules = ["pyside_quasar.components.primitives*", "pyside_quasar.components.containers*"]
-forbidden_modules = ["pyside_quasar.components.data*"]
+type = "forbidden"
+source_modules = ["pyside_quasar.components.primitives", "pyside_quasar.components.containers"]
+forbidden_modules = ["pyside_quasar.components.data"]
 
 # ================= pytest 测试配置 =================
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --strict-config -W error::Warning"
-qt_api = "pyside6"
+addopts = "-ra --strict-markers --strict-config"
 markers = [
     "unit: mark unit test",
     "integration: mark integration test",

@@ -1,13 +1,19 @@
 # quasar/components/card.py
-from PySide6.QtCore import Qt, QRectF, Signal
-from PySide6.QtGui import QPainter, QColor, QPen, QPainterPath, QPixmap
+from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QSizePolicy,
-    QGraphicsDropShadowEffect
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
 )
+
 from ...core.base import QBaseWidget
+
 # 使用相对导入，彻底解决循环引用问题
-from ...core.theme import theme_manager, ThemeMode
+from ...core.theme import ThemeMode, theme_manager
 from ...core.theme.palette import Color
 
 
@@ -200,19 +206,22 @@ class Card(QBaseWidget):
         if not self._btn_close:
             return
         text_color = theme_manager.get_color("text_primary")
-        bg_color = "rgba(0,0,0,0.5)" if theme_manager.is_dark() else "rgba(0,0,0,0.1)"
+        bg_color = theme_manager.get_color("on_surface")
+        danger = theme_manager.get_color("negative")
+        on_primary = theme_manager.get_color("text_on_primary")
 
+        # 原生 QPushButton 主题适配（Zero QSS 唯一例外，颜色全部走 token）。
         self._btn_close.setStyleSheet(f"""
-            QPushButton {{ 
-                background: {bg_color}; 
-                color: {text_color}; 
-                border: none; 
-                border-radius: 12px; 
+            QPushButton {{
+                background: {bg_color};
+                color: {text_color};
+                border: none;
+                border-radius: 12px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ 
-                background: #ef5350; 
-                color: white;
+            QPushButton:hover {{
+                background: {danger};
+                color: {on_primary};
             }}
         """)
 
