@@ -185,3 +185,5 @@ QPainter；**pyside-nova** 走 QtQuick / QML。共享设计启发与已核定的
 ## 许可
 
 MIT，允许商用。详见 [LICENSE](LICENSE)。
+
+<p align="center"><sub>如果这个项目帮到你，欢迎 <a href="https://ifdian.net/a/eagleye168600">请我喝杯咖啡</a> ☕ —— 完全自愿，不设任何回报。</sub></p>

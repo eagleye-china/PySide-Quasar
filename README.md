@@ -198,3 +198,5 @@ derived-from claim.
 ## License
 
 MIT. Commercial use allowed. See [LICENSE](LICENSE).
+
+<p align="center"><sub>If this project helps you, you can <a href="https://ifdian.net/a/eagleye168600">buy me a coffee</a> ☕ — entirely optional, no strings attached.</sub></p>
